@@ -1,0 +1,4559 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>msm · 수학 별빛 진화 스튜디오</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-cosmos: #060914;
+      --bg-panel: rgba(13, 20, 40, 0.88);
+      --bg-card-dark: rgba(2, 6, 23, 0.72);
+      --border: rgba(148, 163, 184, 0.22);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --cyan: #38bdf8;
+      --violet: #a855f7;
+      --amber: #fbbf24;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --shadow: 0 24px 60px rgba(2, 6, 23, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg-cosmos);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.55;
+      padding-bottom: 118px;
+    }
+
+    .cosmos-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(168, 85, 247, 0.25), transparent 44%),
+        radial-gradient(circle at 82% 18%, rgba(56, 189, 248, 0.22), transparent 45%),
+        radial-gradient(circle at 52% 86%, rgba(251, 191, 36, 0.13), transparent 52%),
+        linear-gradient(165deg, #050811 0%, #0b1224 48%, #121836 100%);
+    }
+
+    .stars-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .star-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: #ffffff;
+      animation: twinkle var(--dur, 4s) ease-in-out infinite;
+      opacity: var(--op, 0.7);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: var(--op, 0.35); transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.35); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      background: rgba(7, 11, 24, 0.86);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 14px;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-badge {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+    }
+
+    .sync-ok {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    .sync-warn {
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%);
+      color: #090d16;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(248, 250, 252, 0.2);
+    }
+
+    .btn-cosmic {
+      background: linear-gradient(135deg, #6366f1 0%, #a855f7 55%, #ec4899 100%);
+      color: #fff;
+    }
+
+    .btn-cosmic:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(168, 85, 247, 0.35);
+    }
+
+    .btn-ghost {
+      background: rgba(30, 41, 59, 0.72);
+      color: #e2e8f0;
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(51, 65, 85, 0.88);
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.28);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      background: rgba(9, 14, 30, 0.96);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -10px 30px rgba(2, 6, 23, 0.75);
+    }
+
+    .bottom-nav-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(var(--cols, 6), 1fr);
+      gap: 3px;
+    }
+
+    .bnav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 2px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .bnav-btn .bnav-ico {
+      font-size: 17px;
+      line-height: 1.1;
+    }
+
+    .bnav-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #f8fafc;
+    }
+
+    .auth-shell {
+      max-width: 480px;
+      margin: 24px auto;
+      border-radius: 26px;
+      padding: 30px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .auth-header h1 {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    .auth-header p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .tab-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(2, 6, 23, 0.75);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #f8fafc;
+      color: #090d16;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(2, 6, 23, 0.72);
+      color: #f8fafc;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    .textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .student-profile-banner {
+      position: relative;
+      overflow: hidden;
+      border-radius: 26px;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 82% 35%, rgba(168, 85, 247, 0.34), transparent 48%),
+        radial-gradient(circle at 20% 80%, rgba(56, 189, 248, 0.26), transparent 52%),
+        linear-gradient(135deg, #070c1b 0%, #111b38 55%, #191334 100%);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .profile-bg-art {
+      position: absolute;
+      right: -12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 210px;
+      height: 210px;
+      opacity: 0.28;
+      pointer-events: none;
+      animation: floatSlow 5.5s ease-in-out infinite;
+    }
+
+    @media (max-width: 720px) {
+      .profile-bg-art {
+        width: 136px;
+        height: 136px;
+        right: -18px;
+        top: 20px;
+        transform: none;
+        opacity: 0.2;
+      }
+    }
+
+    .profile-content {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .profile-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .star-avatar-box {
+      width: 104px;
+      height: 104px;
+      border-radius: 24px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: grid;
+      place-items: center;
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    .student-name-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .student-name-big {
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    .level-emoji-badge {
+      font-size: 21px;
+      line-height: 1;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+    }
+
+    .metrics-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .metric-chip {
+      padding: 9px 13px;
+      border-radius: 14px;
+      background: rgba(2, 6, 23, 0.58);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      min-width: 104px;
+    }
+
+    .metric-chip .k {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .metric-chip .v {
+      font-size: 16.5px;
+      font-weight: 900;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #fbbf24);
+      transition: width 0.35s ease;
+    }
+
+    .summary-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .sum-card {
+      padding: 15px;
+      border-radius: 18px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sum-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .sum-card-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .sum-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+    }
+
+    .sum-val {
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .report-cta-card {
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .report-cta-card:hover {
+      border-color: #7dd3fc;
+      transform: translateY(-2px);
+    }
+
+    .panel {
+      border-radius: 22px;
+      padding: 20px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 40px rgba(2, 6, 23, 0.45);
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      font-size: 17.5px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 920px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .question-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .q-chip {
+      min-width: 42px;
+      height: 36px;
+      padding: 0 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: var(--bg-card-dark);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .q-chip.selected {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #090d16;
+    }
+
+    .q-chip.perfect-active {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #090d16;
+    }
+
+    /* Clickable Student Name Link */
+    .student-link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: #f8fafc;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: rgba(56, 189, 248, 0.55);
+      text-underline-offset: 3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .student-link-btn:hover {
+      color: #7dd3fc;
+    }
+
+    /* Class Section Card & More Drawer */
+    .class-section-card {
+      border-radius: 20px;
+      padding: 18px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      margin-bottom: 16px;
+    }
+
+    .class-student-item {
+      border-radius: 15px;
+      background: var(--bg-card-dark);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 13px 15px;
+      margin-bottom: 10px;
+    }
+
+    .class-student-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .class-student-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .more-toggle-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px dashed rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.45);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .more-toggle-btn:hover {
+      background: rgba(51, 65, 85, 0.65);
+      color: #fff;
+    }
+
+    .student-more-drawer {
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    /* Report Analytics Styling */
+    .report-seg-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(2, 6, 23, 0.72);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .seg-btn {
+      padding: 9px 8px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: #f8fafc;
+      color: #090d16;
+    }
+
+    .report-jump-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .jump-chip {
+      padding: 11px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-dark);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .jump-chip.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .sec-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 900;
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      margin-right: 8px;
+    }
+
+    .bar-row {
+      margin-bottom: 11px;
+    }
+
+    .bar-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .bar-bg {
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .bar-fill-cyan {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #6366f1);
+    }
+
+    .bar-fill-emerald {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+    }
+
+    .bar-fill-amber {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+
+    .bar-fill-rose {
+      height: 100%;
+      background: linear-gradient(90deg, #f43f5e, #fb7185);
+    }
+
+    .ring-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 13px;
+      border-radius: 16px;
+      background: var(--bg-card-dark);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      margin-bottom: 14px;
+    }
+
+    .score-ring {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(#fbbf24 calc(var(--pct, 0) * 1%), rgba(51, 65, 85, 0.5) 0);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .score-ring::after {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border-radius: 50%;
+      background: #090e1e;
+    }
+
+    .score-ring-inner {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .three-boxes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .three-boxes-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mystery-box {
+      padding: 24px 16px;
+      border-radius: 20px;
+      background: linear-gradient(160deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mystery-box:hover {
+      transform: translateY(-4px) scale(1.02);
+      border-color: #fde047;
+    }
+
+    .mystery-box .box-icon {
+      font-size: 42px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .season-end-banner {
+      border-radius: 22px;
+      padding: 18px 20px;
+      background: linear-gradient(120deg, rgba(251, 191, 36, 0.2), rgba(168, 85, 247, 0.24));
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .rank-table-wrap {
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    th {
+      background: rgba(2, 6, 23, 0.72);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .me-row {
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.16);
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .tag-amber {
+      background: rgba(251, 191, 36, 0.18);
+      color: #fde68a;
+    }
+
+    .tag-cyan {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+    }
+
+    .tag-emerald {
+      background: rgba(52, 211, 153, 0.18);
+      color: #6ee7b7;
+    }
+
+    .tag-rose {
+      background: rgba(251, 113, 133, 0.18);
+      color: #fda4af;
+    }
+
+    .tag-violet {
+      background: rgba(168, 85, 247, 0.22);
+      color: #e9d5ff;
+    }
+
+    .codex-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .codex-card {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--bg-card-dark);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .codex-card.current-stage {
+      border-color: var(--cyan);
+    }
+
+    .photo-thumb {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 12px;
+      margin-top: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      object-fit: contain;
+      background: #020617;
+    }
+
+    .empty-state {
+      padding: 22px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      border-radius: 14px;
+      background: rgba(2, 6, 23, 0.45);
+    }
+
+    .toast-wrap {
+      position: fixed;
+      right: 18px;
+      bottom: 84px;
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #f8fafc;
+      color: #090d16;
+      font-weight: 800;
+      font-size: 13.5px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 85;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 24px;
+      padding: 22px;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: var(--shadow);
+    }
+
+    @media print {
+      .topbar, .bottom-nav, .toast-wrap, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+        color: #0f172a;
+        padding-bottom: 0;
+      }
+      .panel, .ring-wrap {
+        background: #ffffff;
+        color: #0f172a;
+        border: 1px solid #cbd5e1;
+        box-shadow: none;
+      }
+    }
+  
+    /* Dynamic Island / Samsung Live Bar Style Study Pill */
+    .dynamic-island-bar {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 55;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(5, 8, 18, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65), 0 0 18px rgba(56, 189, 248, 0.22);
+      backdrop-filter: blur(16px);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #f8fafc;
+      max-width: calc(100vw - 24px);
+      white-space: nowrap;
+    }
+
+    .island-pulse {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+      flex-shrink: 0;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .heat-cell {
+      padding: 7px 4px;
+      border-radius: 10px;
+      text-align: center;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 11px;
+      line-height: 1.25;
+    }
+
+    .rank-mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(2, 6, 23, 0.72);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="cosmos-bg"></div>
+  <div class="stars-layer" id="starsLayer"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="refreshAndRender()">
+        <div class="brand-mark">msm</div>
+        <div>
+          <div class="brand-title">msm</div>
+          <div class="brand-sub">수학 별빛 진화 스튜디오 · 초등~중3</div>
+        </div>
+      </div>
+      <div class="nav-actions" id="topbarActions"></div>
+    </div>
+  </header>
+
+  <div class="dynamic-island-bar" id="dynamicIslandBar" style="display:none;"></div>
+  <main class="container" id="appRoot"></main>
+
+  <nav class="bottom-nav" id="bottomNav" style="display:none;"></nav>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://rxylrqnaynjclrvwumxd.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_4qfL_sBswt3Azb_T-Nv_fQ_5AIwzYWr";
+    const SUPABASE_TABLE = "msm_store";
+    const SUPABASE_ROW_ID = "main_v1";
+
+    const CACHE_KEY = "msm_cosmos_studio_cache_v12";
+    const GRADE_OPTIONS = ["초5", "초6", "중1", "중2", "중3"];
+
+    const SIX_PRIORITY = {
+      black_hole: 3,
+      neutron_star: 2,
+      supernova_explosion: 1
+    };
+
+    const STAR_STAGES = {
+      protostar: {
+        id: "protostar",
+        level: 1,
+        name: "원시별",
+        emoji: "✨",
+        minScore: 0,
+        route: "공통 시작 단계",
+        desc: "우주 먼지와 가스가 모여 따뜻한 빛을 내기 시작한 아기 별이에요.",
+        colorA: "#fde68a",
+        colorB: "#f59e0b"
+      },
+      main_sequence: {
+        id: "main_sequence",
+        level: 2,
+        name: "주계열성",
+        emoji: "☀️",
+        minScore: 6,
+        route: "공통 성장 단계",
+        desc: "꾸준한 에너지로 환하게 빛나는 별입니다.",
+        colorA: "#fef08a",
+        colorB: "#eab308"
+      },
+      red_giant: {
+        id: "red_giant",
+        level: 3,
+        name: "적색거성",
+        emoji: "🔴",
+        minScore: 10,
+        route: "분기 직전 단계",
+        desc: "몸집이 커진 붉은 별! 연속 기록 유지 여부에 따라 길이 나뉩니다.",
+        colorA: "#fda4af",
+        colorB: "#e11d48"
+      },
+      white_dwarf_4: {
+        id: "white_dwarf_4",
+        level: 4,
+        name: "백색왜성",
+        emoji: "⚪",
+        minScore: 16,
+        route: "연속 기록 끊김 루트",
+        desc: "연속 기록이 끊긴 뒤 단단하고 하얗게 빛나는 백색왜성입니다.",
+        colorA: "#ffffff",
+        colorB: "#94a3b8"
+      },
+      white_dwarf_5: {
+        id: "white_dwarf_5",
+        level: 5,
+        name: "고밀도 백색왜성",
+        emoji: "💎",
+        minScore: 23,
+        route: "연속 기록 끊김 루트",
+        desc: "응축된 빛을 품은 백색왜성! 30점 도달 시 3상자를 열게 됩니다.",
+        colorA: "#e0f2fe",
+        colorB: "#60a5fa"
+      },
+      blue_supergiant: {
+        id: "blue_supergiant",
+        level: 4,
+        name: "청색초거성",
+        emoji: "💫",
+        minScore: 16,
+        route: "연속 기록 유지 루트",
+        desc: "연속 기록을 이어온 학생만 오르는 푸른 초거성입니다.",
+        colorA: "#7dd3fc",
+        colorB: "#2563eb"
+      },
+      supernova: {
+        id: "supernova",
+        level: 5,
+        name: "초신성",
+        emoji: "🌟",
+        minScore: 23,
+        route: "연속 기록 유지 루트",
+        desc: "찬란한 에너지를 품은 초신성! 30점 도달 시 3상자를 선택합니다.",
+        colorA: "#fef08a",
+        colorB: "#f97316"
+      },
+      supernova_explosion: {
+        id: "supernova_explosion",
+        level: 6,
+        name: "초신성 폭발",
+        emoji: "💥",
+        minScore: 30,
+        route: "운명의 3상자 최종 6레벨",
+        desc: "강렬한 빛으로 우주를 물들이는 초신성 폭발입니다.",
+        colorA: "#fde047",
+        colorB: "#ef4444"
+      },
+      neutron_star: {
+        id: "neutron_star",
+        level: 6,
+        name: "중성자별",
+        emoji: "🌌",
+        minScore: 30,
+        route: "운명의 3상자 최종 6레벨",
+        desc: "초고밀도 별빛을 내뿜는 중성자별입니다.",
+        colorA: "#c084fc",
+        colorB: "#38bdf8"
+      },
+      black_hole: {
+        id: "black_hole",
+        level: 6,
+        name: "블랙홀",
+        emoji: "🕳️",
+        minScore: 30,
+        route: "운명의 3상자 최종 6레벨",
+        desc: "최고의 중력과 깊이를 지닌 블랙홀입니다.",
+        colorA: "#a855f7",
+        colorB: "#1e1b4b"
+      }
+    };
+
+    const FINAL_SIX_IDS = ["supernova_explosion", "neutron_star", "black_hole"];
+
+    const sbClient =
+      window.supabase && typeof window.supabase.createClient === "function"
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+    let syncStatus = "연결 확인 중...";
+    let syncErrorDetail = "";
+    let hasRemoteSeeded = false;
+
+    function defaultAdmin() {
+      return {
+        id: "u-admin",
+        username: "admin",
+        password: "1234",
+        name: "관리자",
+        role: "admin",
+        grade: "중3",
+        classId: "cls-1",
+        status: "approved",
+        score: 0,
+        streak: 0,
+        streakBroken: false,
+        chosenSixStage: null,
+        pendingBoxPick: false
+      };
+    }
+
+    function createInitialState() {
+      return {
+        classes: [
+          { id: "cls-1", name: "중1-A반", season: 1, seasonEnded: false, championName: "" },
+          { id: "cls-2", name: "중2-B반", season: 1, seasonEnded: false, championName: "" },
+          { id: "cls-3", name: "중3-S반", season: 1, seasonEnded: false, championName: "" }
+        ],
+        homework: {
+          id: "hw-default",
+          title: "오늘의 수학 숙제",
+          unit: "수와 연산 · 문자와 식",
+          dueDate: "2026-12-31",
+          dueTime: "23:59",
+          rangeStart: 1,
+          rangeEnd: 20,
+          notice: "틀린 번호를 선택하거나 풀이 사진을 찍어 제출하면 +1점이 적립됩니다."
+        },
+        homeworkHistory: [
+          {
+            id: "hw-default",
+            title: "오늘의 수학 숙제",
+            unit: "수와 연산 · 문자와 식",
+            dueDate: "2026-12-31",
+            dueTime: "23:59",
+            rangeStart: 1,
+            rangeEnd: 20
+          }
+        ],
+        exams: [],
+        users: [defaultAdmin()],
+        submissions: [],
+        currentUserId: null,
+        authTab: "login",
+        studentTab: "home",
+        adminTab: "students",
+        rankingClassFilter: "ALL",
+        rankingGradeFilter: "ALL",
+        reportPeriod: "ALL",
+        reportSection: "ALL",
+        selectedExamId: null,
+        studySessions: [],
+        studySubjectsByUser: {},
+        visitLogs: [],
+        monthlyBonusClaimed: {}
+      };
+    }
+
+    function normalizePayload(raw) {
+      const base = createInitialState();
+      if (!raw || typeof raw !== "object") return base;
+      const merged = { ...base, ...raw };
+      merged.homework = { ...base.homework, ...(raw.homework || {}) };
+      if (!merged.homework.dueTime) merged.homework.dueTime = "23:59";
+      if (!merged.homework.id) merged.homework.id = "hw-default";
+
+      if (!Array.isArray(merged.classes) || merged.classes.length === 0) {
+        merged.classes = base.classes;
+      }
+
+      if (!Array.isArray(merged.homeworkHistory) || merged.homeworkHistory.length === 0) {
+        merged.homeworkHistory = [{ ...merged.homework }];
+      }
+
+      if (!Array.isArray(merged.exams)) {
+        merged.exams = [];
+      }
+
+      // Clean up users: keep valid admin + valid non-rejected students with real name & username
+      const rawUsers = Array.isArray(merged.users) ? merged.users : [];
+      let adminEntry = rawUsers.find(
+        (u) => u && (u.role === "admin" || String(u.username || "").toLowerCase() === "admin")
+      );
+      if (adminEntry) {
+        adminEntry = {
+          ...defaultAdmin(),
+          ...adminEntry,
+          id: adminEntry.id || "u-admin",
+          username: "admin",
+          password: String(adminEntry.password || "1234"),
+          role: "admin",
+          status: "approved"
+        };
+      } else {
+        adminEntry = defaultAdmin();
+      }
+
+      const seenUsernames = new Set(["admin"]);
+      const validStudents = [];
+      rawUsers.forEach((u) => {
+        if (!u || typeof u !== "object") return;
+        const uname = String(u.username || "").trim();
+        const nm = String(u.name || "").trim();
+        if (!uname || !nm) return;
+        if (u.role === "admin" || uname.toLowerCase() === "admin") return;
+        if (u.status === "rejected") return;
+        if (seenUsernames.has(uname)) return;
+        seenUsernames.add(uname);
+        validStudents.push({
+          ...u,
+          role: "student",
+          status: u.status === "approved" ? "approved" : "pending",
+          score: Number(u.score || 0),
+          streak: Number(u.streak || 0)
+        });
+      });
+
+      merged.users = [adminEntry, ...validStudents];
+
+      if (!Array.isArray(merged.submissions)) {
+        merged.submissions = [];
+      }
+      if (!Array.isArray(merged.studySessions)) {
+        merged.studySessions = [];
+      }
+      if (!merged.studySubjectsByUser || typeof merged.studySubjectsByUser !== "object") {
+        merged.studySubjectsByUser = {};
+      }
+      if (!Array.isArray(merged.visitLogs)) {
+        merged.visitLogs = [];
+      }
+      if (!merged.monthlyBonusClaimed || typeof merged.monthlyBonusClaimed !== "object") {
+        merged.monthlyBonusClaimed = {};
+      }
+      return merged;
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return createInitialState();
+        return normalizePayload(JSON.parse(raw));
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function saveLocalCache(next) {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(next));
+      } catch (e) {}
+    }
+
+    let state = loadLocalCache();
+    let expandedStudentIds = new Set();
+
+    function extractSharedPayload(s) {
+      const normalized = normalizePayload(s);
+      return {
+        classes: normalized.classes,
+        homework: normalized.homework,
+        homeworkHistory: normalized.homeworkHistory,
+        exams: normalized.exams,
+        users: normalized.users,
+        submissions: normalized.submissions,
+        studySessions: normalized.studySessions,
+        studySubjectsByUser: normalized.studySubjectsByUser,
+        visitLogs: normalized.visitLogs,
+        monthlyBonusClaimed: normalized.monthlyBonusClaimed
+      };
+    }
+
+    function restHeaders() {
+      return {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY
+      };
+    }
+
+    function applyRemotePayload(remotePayload) {
+      const remote = normalizePayload(remotePayload);
+      const localOnlyUi = {
+        currentUserId: state.currentUserId,
+        authTab: state.authTab,
+        studentTab: state.studentTab,
+        adminTab: state.adminTab,
+        rankingClassFilter: state.rankingClassFilter,
+        rankingGradeFilter: state.rankingGradeFilter,
+        reportPeriod: state.reportPeriod,
+        reportSection: state.reportSection,
+        selectedExamId: state.selectedExamId,
+        rankMetric: state.rankMetric || "score",
+        rankScope: state.rankScope || "ALL",
+        studyMonth: state.studyMonth || currentMonthKey(),
+        selectedSubject: state.selectedSubject || ""
+      };
+      state = { ...remote, ...localOnlyUi };
+      saveLocalCache(state);
+      hasRemoteSeeded = true;
+    }
+
+    async function pushToSupabase(s) {
+      saveLocalCache(s);
+      const payload = extractSharedPayload(s);
+
+      try {
+        const patchUrl = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${encodeURIComponent(SUPABASE_ROW_ID)}`;
+        const patchRes = await fetch(patchUrl, {
+          method: "PATCH",
+          headers: {
+            ...restHeaders(),
+            "Prefer": "return=representation"
+          },
+          body: JSON.stringify({
+            payload,
+            updated_at: new Date().toISOString()
+          })
+        });
+        if (patchRes.ok) {
+          const patchedRows = await patchRes.json();
+          if (Array.isArray(patchedRows) && patchedRows.length > 0) {
+            syncStatus = "공용 DB 연결됨";
+            syncErrorDetail = "";
+            hasRemoteSeeded = true;
+            renderTopbar();
+            return true;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const insertUrl = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`;
+        const insertRes = await fetch(insertUrl, {
+          method: "POST",
+          headers: {
+            ...restHeaders(),
+            "Prefer": "resolution=merge-duplicates,return=representation"
+          },
+          body: JSON.stringify({
+            id: SUPABASE_ROW_ID,
+            payload,
+            updated_at: new Date().toISOString()
+          })
+        });
+        if (insertRes.ok) {
+          syncStatus = "공용 DB 연결됨";
+          syncErrorDetail = "";
+          hasRemoteSeeded = true;
+          renderTopbar();
+          return true;
+        }
+        const txt = await insertRes.text();
+        syncErrorDetail = `HTTP ${insertRes.status}: ${txt}`;
+      } catch (fetchErr) {
+        syncErrorDetail = String(fetchErr && fetchErr.message ? fetchErr.message : fetchErr);
+      }
+
+      if (sbClient) {
+        try {
+          const { error } = await sbClient
+            .from(SUPABASE_TABLE)
+            .upsert(
+              { id: SUPABASE_ROW_ID, payload, updated_at: new Date().toISOString() },
+              { onConflict: "id" }
+            );
+          if (!error) {
+            syncStatus = "공용 DB 연결됨";
+            syncErrorDetail = "";
+            hasRemoteSeeded = true;
+            renderTopbar();
+            return true;
+          }
+          syncErrorDetail = error.message || JSON.stringify(error);
+        } catch (err) {
+          syncErrorDetail = String(err && err.message ? err.message : err);
+        }
+      }
+
+      syncStatus = "동기화 오류";
+      renderTopbar();
+      showToast("DB 저장 실패: " + (syncErrorDetail || "테이블/권한 확인 필요"));
+      return false;
+    }
+
+    function isUserTyping() {
+      const ae = document.activeElement;
+      if (!ae) return false;
+      const tag = String(ae.tagName || "").toUpperCase();
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    }
+
+    async function pullFromSupabase(silent = true, shouldRender = true) {
+      try {
+        const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${encodeURIComponent(SUPABASE_ROW_ID)}&select=payload`;
+        const res = await fetch(url, {
+          method: "GET",
+          headers: restHeaders()
+        });
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
+            applyRemotePayload(rows[0].payload);
+          } else if (!hasRemoteSeeded) {
+            await pushToSupabase(state);
+          }
+          syncStatus = "공용 DB 연결됨";
+          syncErrorDetail = "";
+          if (shouldRender && !(silent && isUserTyping())) render();
+          else renderTopbar();
+          if (!silent) showToast("최신 데이터를 불러왔습니다.");
+          return true;
+        }
+        const txt = await res.text();
+        syncErrorDetail = `HTTP ${res.status}: ${txt}`;
+      } catch (fetchErr) {
+        syncErrorDetail = String(fetchErr && fetchErr.message ? fetchErr.message : fetchErr);
+      }
+
+      if (sbClient) {
+        try {
+          const { data, error } = await sbClient
+            .from(SUPABASE_TABLE)
+            .select("payload")
+            .eq("id", SUPABASE_ROW_ID)
+            .maybeSingle();
+
+          if (!error) {
+            if (data && data.payload) {
+              applyRemotePayload(data.payload);
+            } else if (!hasRemoteSeeded) {
+              await pushToSupabase(state);
+            }
+            syncStatus = "공용 DB 연결됨";
+            syncErrorDetail = "";
+            if (shouldRender && !(silent && isUserTyping())) render();
+            else renderTopbar();
+            if (!silent) showToast("최신 데이터를 불러왔습니다.");
+            return true;
+          }
+          syncErrorDetail = error.message || JSON.stringify(error);
+        } catch (err) {
+          syncErrorDetail = String(err && err.message ? err.message : err);
+        }
+      }
+
+      syncStatus = "동기화 오류";
+      renderTopbar();
+      if (!silent) showToast("DB 연결 오류: " + (syncErrorDetail || "확인 필요"));
+      return false;
+    }
+
+    async function updateState(fn, pullFirst = true) {
+      if (pullFirst) {
+        await pullFromSupabase(true, false);
+      }
+      fn(state);
+      state = normalizePayload(state);
+      saveLocalCache(state);
+      render();
+      return await pushToSupabase(state);
+    }
+
+    async function refreshAndRender() {
+      await pullFromSupabase(false);
+    }
+
+    function getStudentStage(user) {
+      const score = Number(user.score || 0);
+      if (score >= 30) {
+        if (user.chosenSixStage && STAR_STAGES[user.chosenSixStage]) {
+          return STAR_STAGES[user.chosenSixStage];
+        }
+        return user.streakBroken ? STAR_STAGES.white_dwarf_5 : STAR_STAGES.supernova;
+      }
+      if (score >= 23) {
+        return user.streakBroken ? STAR_STAGES.white_dwarf_5 : STAR_STAGES.supernova;
+      }
+      if (score >= 16) {
+        return user.streakBroken ? STAR_STAGES.white_dwarf_4 : STAR_STAGES.blue_supergiant;
+      }
+      if (score >= 10) return STAR_STAGES.red_giant;
+      if (score >= 6) return STAR_STAGES.main_sequence;
+      return STAR_STAGES.protostar;
+    }
+
+    function getMilestone(user) {
+      const score = Number(user.score || 0);
+      if (score >= 30 && user.chosenSixStage) {
+        return { label: "최종 6레벨 달성", pct: 100, text: `${score}점` };
+      }
+      if (score >= 30 && !user.chosenSixStage) {
+        return { label: "운명의 3상자 선택 대기", pct: 100, text: `${score}점` };
+      }
+      if (score < 6) {
+        return { label: "다음 단계: Lv.2 주계열성 (6점)", pct: Math.round((score / 6) * 100), text: `${score} / 6점` };
+      }
+      if (score < 10) {
+        return { label: "다음 단계: Lv.3 적색거성 (10점)", pct: Math.round(((score - 6) / 4) * 100), text: `${score} / 10점` };
+      }
+      if (score < 16) {
+        const next = user.streakBroken ? "Lv.4 백색왜성" : "Lv.4 청색초거성";
+        return { label: `다음 단계: ${next} (16점)`, pct: Math.round(((score - 10) / 6) * 100), text: `${score} / 16점` };
+      }
+      if (score < 23) {
+        const next = user.streakBroken ? "Lv.5 고밀도 백색왜성" : "Lv.5 초신성";
+        return { label: `다음 단계: ${next} (23점)`, pct: Math.round(((score - 16) / 7) * 100), text: `${score} / 23점` };
+      }
+      return { label: "다음 관문: 6레벨 3상자 (30점)", pct: Math.round(((score - 23) / 7) * 100), text: `${score} / 30점` };
+    }
+
+    function renderStarSvg(stage, size = 92) {
+      const id = stage.id;
+      const cA = stage.colorA;
+      const cB = stage.colorB;
+      const isBlackHole = id === "black_hole";
+      const eye = isBlackHole ? "#fef08a" : "#0f172a";
+      const mouth = isBlackHole ? "#fde047" : "#0f172a";
+
+      let shape = "";
+      if (id === "protostar") {
+        shape = `
+          <ellipse cx="60" cy="62" rx="34" ry="26" fill="url(#g_${id})" opacity="0.35"/>
+          <circle cx="60" cy="60" r="24" fill="url(#g_${id})" stroke="#fffbeb" stroke-width="2"/>
+        `;
+      } else if (id === "main_sequence") {
+        shape = `
+          <circle cx="60" cy="60" r="34" fill="${cA}" opacity="0.22"/>
+          <circle cx="60" cy="60" r="26" fill="url(#g_${id})" stroke="#fef9c3" stroke-width="2.5"/>
+        `;
+      } else if (id === "red_giant") {
+        shape = `
+          <circle cx="60" cy="60" r="39" fill="url(#g_${id})" opacity="0.28"/>
+          <circle cx="60" cy="60" r="31" fill="url(#g_${id})" stroke="#fecdd3" stroke-width="2.5"/>
+        `;
+      } else if (id === "white_dwarf_4" || id === "white_dwarf_5") {
+        shape = `
+          <circle cx="60" cy="60" r="32" fill="none" stroke="${cA}" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.75"/>
+          <circle cx="60" cy="60" r="23" fill="url(#g_${id})" stroke="#ffffff" stroke-width="2.5"/>
+        `;
+      } else if (id === "blue_supergiant") {
+        shape = `
+          <circle cx="60" cy="60" r="38" fill="#38bdf8" opacity="0.22"/>
+          <polygon points="60,18 70,45 98,48 76,66 83,94 60,78 37,94 44,66 22,48 50,45" fill="url(#g_${id})" stroke="#bae6fd" stroke-width="2"/>
+        `;
+      } else if (id === "supernova" || id === "supernova_explosion") {
+        shape = `
+          <polygon points="60,8 74,38 106,30 84,56 106,82 74,76 60,108 46,76 14,82 36,56 14,30 46,38" fill="url(#g_${id})" stroke="#fef08a" stroke-width="2.5"/>
+          <circle cx="60" cy="60" r="22" fill="#fffbeb"/>
+        `;
+      } else if (id === "neutron_star") {
+        shape = `
+          <ellipse cx="60" cy="60" rx="45" ry="14" transform="rotate(-24 60 60)" fill="none" stroke="#67e8f9" stroke-width="2.5" opacity="0.85"/>
+          <circle cx="60" cy="60" r="25" fill="url(#g_${id})" stroke="#e9d5ff" stroke-width="2.5"/>
+        `;
+      } else if (id === "black_hole") {
+        shape = `
+          <ellipse cx="60" cy="60" rx="46" ry="16" transform="rotate(-18 60 60)" fill="none" stroke="url(#g_${id})" stroke-width="5" opacity="0.9"/>
+          <circle cx="60" cy="60" r="25" fill="#05070f" stroke="#c084fc" stroke-width="2.5"/>
+        `;
+      }
+
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 120 120" aria-label="${stage.name}">
+          <defs>
+            <radialGradient id="g_${id}" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="${cA}"/>
+              <stop offset="100%" stop-color="${cB}"/>
+            </radialGradient>
+          </defs>
+          ${shape}
+          <circle cx="51" cy="58" r="3.4" fill="${eye}"/>
+          <circle cx="69" cy="58" r="3.4" fill="${eye}"/>
+          <circle cx="52.2" cy="56.8" r="1.2" fill="#ffffff"/>
+          <circle cx="70.2" cy="56.8" r="1.2" fill="#ffffff"/>
+          <ellipse cx="44" cy="63" rx="3.8" ry="2.2" fill="#fb7185" opacity="0.55"/>
+          <ellipse cx="76" cy="63" rx="3.8" ry="2.2" fill="#fb7185" opacity="0.55"/>
+          <path d="M55 64 Q60 69 65 64" fill="none" stroke="${mouth}" stroke-width="2.3" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById("toastWrap");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function openModal(html) {
+      document.getElementById("modalCard").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === "modalBackdrop") closeModal();
+    }
+
+    function getCurrentUser() {
+      if (!state.currentUserId) return null;
+      return state.users.find((u) => u.id === state.currentUserId) || null;
+    }
+
+    function getClassById(classId) {
+      return state.classes.find((c) => c.id === classId) || { id: "", name: "미배정", season: 1, seasonEnded: false, championName: "" };
+    }
+
+    function formatDueDisplay(hw) {
+      if (!hw || !hw.dueDate) return "상시";
+      return `${hw.dueDate} ${hw.dueTime || "23:59"}`;
+    }
+
+    function checkSixBoxAndSeason(user) {
+      if (!user || user.role !== "student") return;
+      if (Number(user.score) >= 30 && !user.chosenSixStage) {
+        user.pendingBoxPick = true;
+      }
+      if (Number(user.score) >= 30 && user.chosenSixStage) {
+        const cls = state.classes.find((c) => c.id === user.classId);
+        if (cls && !cls.seasonEnded) {
+          cls.seasonEnded = true;
+          cls.championName = `${user.name} (${STAR_STAGES[user.chosenSixStage].name})`;
+        }
+      }
+    }
+
+    function renderTopbar() {
+      const box = document.getElementById("topbarActions");
+      const user = getCurrentUser();
+      const statusClass = syncStatus === "공용 DB 연결됨" ? "sync-ok" : "sync-warn";
+      const syncPill = `<span class="pill-badge ${statusClass}" onclick="pullFromSupabase(false)" style="cursor:pointer;" title="${escAttr(syncErrorDetail || "새로고침")}">${esc(syncStatus)} ↻</span>`;
+
+      if (!user) {
+        box.innerHTML = `${syncPill}<span class="pill-badge">msm</span>`;
+        return;
+      }
+      const stage = getStudentStage(user);
+      box.innerHTML = `
+        ${syncPill}
+        <span class="pill-badge" onclick="goProfileTab()" style="cursor:pointer;">
+          ${user.role === "admin" ? "👤 관리자" : `${stage.emoji} ${esc(user.name)} · Lv.${stage.level}`}
+        </span>
+      `;
+    }
+
+    function goProfileTab() {
+      const user = getCurrentUser();
+      if (!user) return;
+      if (user.role === "admin") setAdminTab("profile");
+      else setStudentTab("profile");
+    }
+
+    function renderBottomNav(user) {
+      const nav = document.getElementById("bottomNav");
+      if (!user) {
+        nav.style.display = "none";
+        nav.innerHTML = "";
+        return;
+      }
+      nav.style.display = "block";
+
+      if (user.role === "student") {
+        const items = [
+          { id: "home", ico: "🏠", label: "홈" },
+          { id: "homework", ico: "📖", label: "과제" },
+          { id: "study", ico: "⏱️", label: "공부" },
+          { id: "report", ico: "📊", label: "리포트" },
+          { id: "ranking", ico: "🏆", label: "순위" },
+          { id: "codex", ico: "✨", label: "진화" },
+          { id: "profile", ico: "👤", label: "프로필" }
+        ];
+        nav.innerHTML = `
+          <div class="bottom-nav-inner" style="--cols:${items.length};">
+            ${items.map((it) => `
+              <button type="button" class="bnav-btn ${state.studentTab === it.id ? "active" : ""}" onclick="setStudentTab('${it.id}')">
+                <span class="bnav-ico">${it.ico}</span>
+                <span>${it.label}</span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        const pendingCount = state.users.filter((u) => u.role === "student" && u.status === "pending").length;
+        const items = [
+          { id: "students", ico: "👥", label: pendingCount > 0 ? `학생(${pendingCount})` : "학생" },
+          { id: "exams", ico: "📋", label: "시험" },
+          { id: "classes", ico: "🏫", label: "반·시즌" },
+          { id: "homework", ico: "📝", label: "숙제" },
+          { id: "ranking", ico: "🏆", label: "순위" },
+          { id: "profile", ico: "👤", label: "프로필" }
+        ];
+        nav.innerHTML = `
+          <div class="bottom-nav-inner" style="--cols:${items.length};">
+            ${items.map((it) => `
+              <button type="button" class="bnav-btn ${state.adminTab === it.id ? "active" : ""}" onclick="setAdminTab('${it.id}')">
+                <span class="bnav-ico">${it.ico}</span>
+                <span>${it.label}</span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+      }
+    }
+
+    function logout() {
+      updateState((s) => {
+        s.currentUserId = null;
+        s.authTab = "login";
+      });
+    }
+
+    function renderAuth(root) {
+      const isLogin = state.authTab === "login";
+      const classOpts = state.classes.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+      const gradeOpts = GRADE_OPTIONS.map((g) => `<option value="${g}">${g}</option>`).join("");
+
+      const errBox = syncErrorDetail ? `
+        <div style="padding:10px 12px; border-radius:12px; background:rgba(244,63,94,0.14); border:1px solid rgba(244,63,94,0.4); margin-bottom:14px; font-size:12px; color:#fda4af; word-break:break-all;">
+          오류 내용: ${esc(syncErrorDetail)}
+        </div>
+      ` : "";
+
+      root.innerHTML = `
+        <div class="auth-shell">
+          <div class="auth-header">
+            <h1>msm</h1>
+            <p>아이디와 비밀번호로 입장하세요</p>
+          </div>
+
+          ${errBox}
+
+          <div class="tab-switch">
+            <button class="tab-btn ${isLogin ? "active" : ""}" onclick="setAuthTab('login')">로그인</button>
+            <button class="tab-btn ${!isLogin ? "active" : ""}" onclick="setAuthTab('register')">아이디 만들기</button>
+          </div>
+
+          ${isLogin ? `
+            <form onsubmit="onLogin(event)">
+              <div class="form-group">
+                <label class="form-label" for="loginUsername">아이디</label>
+                <input class="input" id="loginUsername" type="text" required autocomplete="username" autocapitalize="none" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="loginPassword">비밀번호</label>
+                <input class="input" id="loginPassword" type="password" required autocomplete="current-password" />
+              </div>
+              <button class="btn btn-primary" style="width:100%; margin-top:6px;" type="submit">로그인</button>
+            </form>
+          ` : `
+            <form onsubmit="onRegister(event)">
+              <div class="form-group">
+                <label class="form-label" for="regName">이름</label>
+                <input class="input" id="regName" type="text" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="regUsername">아이디</label>
+                <input class="input" id="regUsername" type="text" required autocapitalize="none" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="regPassword">비밀번호</label>
+                <input class="input" id="regPassword" type="password" required />
+              </div>
+              <div class="two-col" style="gap:12px;">
+                <div class="form-group">
+                  <label class="form-label" for="regGrade">학년</label>
+                  <select class="select" id="regGrade" required>${gradeOpts}</select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="regClass">반</label>
+                  <select class="select" id="regClass" required>${classOpts}</select>
+                </div>
+              </div>
+              <button class="btn btn-cosmic" style="width:100%; margin-top:6px;" type="submit">가입 신청</button>
+            </form>
+          `}
+        </div>
+      `;
+    }
+
+    function setAuthTab(tab) {
+      updateState((s) => { s.authTab = tab; });
+    }
+
+    async function onLogin(e) {
+      e.preventDefault();
+      state = normalizePayload(state);
+      const username = String(document.getElementById("loginUsername").value || "").trim();
+      const password = String(document.getElementById("loginPassword").value || "").trim();
+
+      if (username.toLowerCase() === "admin") {
+        let adminUser = state.users.find(
+          (u) => u && (u.role === "admin" || String(u.username || "").toLowerCase() === "admin")
+        );
+        if (!adminUser) {
+          adminUser = defaultAdmin();
+          state.users.unshift(adminUser);
+        }
+        const expectedPw = String(adminUser.password || "1234");
+        if (password === expectedPw || (expectedPw === "1234" && password === "1234")) {
+          state.currentUserId = adminUser.id;
+          state.studentTab = "home";
+          state.adminTab = "students";
+          saveLocalCache(state);
+          render();
+          pushToSupabase(state);
+          return;
+        }
+        showToast("관리자 비밀번호를 확인해 주세요.");
+        return;
+      }
+
+      const found = state.users.find(
+        (u) => String(u.username || "").trim() === username && String(u.password || "").trim() === password
+      );
+      if (!found) {
+        showToast("아이디 또는 비밀번호를 확인해 주세요.");
+        return;
+      }
+      if (found.role === "student" && found.status === "pending") {
+        showToast("관리자 승인 대기 중입니다.");
+        return;
+      }
+      if (found.role === "student" && found.status === "rejected") {
+        showToast("가입이 거절된 계정입니다.");
+        return;
+      }
+      state.currentUserId = found.id;
+      state.studentTab = "home";
+      state.adminTab = "students";
+      saveLocalCache(state);
+      render();
+      pullFromSupabase(true);
+    }
+
+    async function onRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const username = document.getElementById("regUsername").value.trim();
+      const password = document.getElementById("regPassword").value.trim();
+      const grade = document.getElementById("regGrade").value;
+      const classId = document.getElementById("regClass").value;
+
+      if (!name || !username || !password) {
+        showToast("이름, 아이디, 비밀번호를 모두 입력해 주세요.");
+        return;
+      }
+
+      await pullFromSupabase(true, false);
+
+      if (!GRADE_OPTIONS.includes(grade) && grade !== "초등부") {
+        showToast("중3 이하 학년만 선택할 수 있습니다.");
+        return;
+      }
+      if (state.users.some((u) => u.username === username)) {
+        showToast("이미 존재하는 아이디입니다.");
+        return;
+      }
+
+      const ok = await updateState((s) => {
+        s.users.push({
+          id: "u-" + Date.now(),
+          username,
+          password,
+          name,
+          role: "student",
+          grade,
+          classId,
+          status: "pending",
+          score: 0,
+          streak: 0,
+          streakBroken: false,
+          chosenSixStage: null,
+          pendingBoxPick: false
+        });
+        s.authTab = "login";
+      }, false);
+      if (ok) {
+        showToast("가입 신청이 완료되었습니다. 관리자 승인을 기다려 주세요.");
+      }
+    }
+
+    let wrongSet = new Set();
+    let perfectFlag = false;
+    let photoUrl = "";
+
+    /* Exam Helpers */
+    function getExamStats(exam) {
+      const entries = Object.entries(exam.scores || {})
+        .map(([studentId, score]) => {
+          const st = state.users.find((u) => u.id === studentId && u.role === "student");
+          return st ? { student: st, score: Number(score) } : null;
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.score - a.score);
+
+      const count = entries.length;
+      const sum = entries.reduce((acc, x) => acc + x.score, 0);
+      const avg = count > 0 ? Math.round((sum / count) * 10) / 10 : 0;
+      const max = count > 0 ? entries[0].score : 0;
+
+      // Assign standard competition ranking (1, 2, 2, 4)
+      let currentRank = 0;
+      let prevScore = null;
+      entries.forEach((item, idx) => {
+        if (prevScore === null || item.score < prevScore) {
+          currentRank = idx + 1;
+          prevScore = item.score;
+        }
+        item.rank = currentRank;
+      });
+
+      return { entries, count, avg, max };
+    }
+
+    function getStudentExamSummary(studentId) {
+      const records = [];
+      state.exams.forEach((ex) => {
+        if (ex.scores && ex.scores[studentId] !== undefined && ex.scores[studentId] !== null && ex.scores[studentId] !== "") {
+          const stats = getExamStats(ex);
+          const found = stats.entries.find((e) => e.student.id === studentId);
+          if (found) {
+            records.push({
+              examId: ex.id,
+              title: ex.title,
+              examDate: ex.examDate,
+              unit: ex.unit || "종합",
+              maxScore: Number(ex.maxScore || 100),
+              score: found.score,
+              rank: found.rank,
+              totalTakers: stats.count,
+              avg: stats.avg
+            });
+          }
+        }
+      });
+      records.sort((a, b) => String(b.examDate || "").localeCompare(String(a.examDate || "")));
+      const latest = records[0] || null;
+      const avgScore = records.length > 0
+        ? Math.round((records.reduce((s, r) => s + r.score, 0) / records.length) * 10) / 10
+        : null;
+      return { records, latest, avgScore };
+    }
+
+    function getStudentRanks(user) {
+      const approved = state.users.filter((u) => u.role === "student" && u.status === "approved");
+      const allSorted = [...approved].sort(compareStudentsForRank);
+      const classSorted = approved.filter((u) => u.classId === user.classId).sort(compareStudentsForRank);
+      const allRank = allSorted.findIndex((u) => u.id === user.id) + 1;
+      const classRank = classSorted.findIndex((u) => u.id === user.id) + 1;
+      return {
+        allRank: allRank > 0 ? allRank : "-",
+        allTotal: allSorted.length,
+        classRank: classRank > 0 ? classRank : "-",
+        classTotal: classSorted.length
+      };
+    }
+
+    function computeStudentAnalytics(user, periodOverride = null) {
+      const period = periodOverride || state.reportPeriod || "ALL";
+      const allMine = state.submissions.filter((s) => s.studentId === user.id);
+      let filtered = allMine;
+      if (period === "LAST10") {
+        filtered = allMine.slice(0, 10);
+      } else if (period === "DAYS30") {
+        const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+        filtered = allMine.filter((s) => {
+          const t = Date.parse(String(s.submittedAt || "").replace(" ", "T"));
+          return !Number.isNaN(t) ? t >= cutoff : true;
+        });
+      }
+
+      const totalSubs = filtered.length;
+      const onTimeCount = filtered.filter((s) => !s.isLate).length;
+      const lateCount = filtered.filter((s) => s.isLate).length;
+      const currentHwSubmitted = allMine.some((s) => s.homeworkTitle === state.homework.title);
+      const pendingHwCount = currentHwSubmitted ? 0 : 1;
+
+      const assignedCount = Math.max(1, state.homeworkHistory.length);
+      const distinctSubmittedHw = new Set(allMine.map((s) => s.homeworkTitle)).size;
+      const hwSubmitPct = Math.min(100, Math.round((distinctSubmittedHw / assignedCount) * 100));
+
+      const totalAssigned = Math.max(1, totalSubs + pendingHwCount);
+      const completionRate = Math.round((totalSubs / totalAssigned) * 1000) / 10;
+      const sincerityScore = totalSubs === 0
+        ? (currentHwSubmitted ? 100 : 0)
+        : Math.min(100, Math.round(((onTimeCount * 1 + lateCount * 0.6) / (totalSubs + pendingHwCount)) * 1000) / 10);
+
+      let totalQ = 0;
+      let totalWrong = 0;
+      const wrongFreq = {};
+      const unitStats = {};
+
+      filtered.forEach((sub) => {
+        const qCount = Math.max(1, Number(sub.totalQuestions || (state.homework.rangeEnd - state.homework.rangeStart + 1) || 20));
+        const wrongs = Array.isArray(sub.wrongQuestions) ? sub.wrongQuestions : [];
+        totalQ += qCount;
+        totalWrong += wrongs.length;
+
+        const unitName = sub.unit || state.homework.unit || "기본 단원";
+        if (!unitStats[unitName]) {
+          unitStats[unitName] = { unit: unitName, totalQ: 0, wrongQ: 0, subs: 0 };
+        }
+        unitStats[unitName].totalQ += qCount;
+        unitStats[unitName].wrongQ += wrongs.length;
+        unitStats[unitName].subs += 1;
+
+        wrongs.forEach((num) => {
+          wrongFreq[num] = (wrongFreq[num] || 0) + 1;
+        });
+      });
+
+      const accuracyRate = totalQ > 0 ? Math.round(((totalQ - totalWrong) / totalQ) * 1000) / 10 : 100;
+      const perfectCount = filtered.filter((s) => s.perfectScore || (Array.isArray(s.wrongQuestions) && s.wrongQuestions.length === 0)).length;
+      const perfectRate = totalSubs > 0 ? Math.round((perfectCount / totalSubs) * 1000) / 10 : 0;
+
+      const topWrongNums = Object.entries(wrongFreq)
+        .map(([num, cnt]) => ({ num: Number(num), cnt }))
+        .sort((a, b) => b.cnt - a.cnt || a.num - b.num)
+        .slice(0, 6);
+
+      const unitList = Object.values(unitStats).map((u) => {
+        const acc = u.totalQ > 0 ? Math.round(((u.totalQ - u.wrongQ) / u.totalQ) * 1000) / 10 : 100;
+        return { ...u, accuracy: acc };
+      }).sort((a, b) => a.accuracy - b.accuracy);
+
+      return {
+        allMine,
+        filtered,
+        totalSubs,
+        onTimeCount,
+        lateCount,
+        pendingHwCount,
+        currentHwSubmitted,
+        hwSubmitPct,
+        completionRate,
+        sincerityScore,
+        totalQ,
+        totalWrong,
+        accuracyRate,
+        perfectRate,
+        topWrongNums,
+        unitList
+      };
+    }
+
+    /* Student Detail Modal (Triggered when clicking a student's name anywhere) */
+    function openStudentDetailModal(studentId) {
+      const st = state.users.find((u) => u.id === studentId && u.role === "student");
+      if (!st) return;
+      const stage = getStudentStage(st);
+      const cls = getClassById(st.classId);
+      const a = computeStudentAnalytics(st, "ALL");
+      const exSummary = getStudentExamSummary(st.id);
+
+      openModal(`
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              ${renderStarSvg(stage, 60)}
+              <div>
+                <div style="font-size:20px; font-weight:900;">${esc(st.name)} ${stage.emoji}</div>
+                <div style="font-size:12.5px; color:#7dd3fc;">${esc(st.grade)} · ${esc(cls.name)} · Level ${stage.level} ${stage.name} (${st.score}점)</div>
+              </div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="closeModal()">닫기 ✕</button>
+          </div>
+
+          <!-- 1. 과제 성실도 그래프 -->
+          <div style="margin-top:18px; padding:15px; border-radius:16px; background:rgba(2,6,23,0.65); border:1px solid rgba(148,163,184,0.2);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <strong style="font-size:14px;">📖 과제 성실도 & 제출 그래프</strong>
+              <span class="tag tag-emerald">제출률 ${a.hwSubmitPct}% · 성실도 ${a.sincerityScore}점</span>
+            </div>
+
+            <div class="ring-wrap" style="margin-bottom:12px; padding:10px;">
+              <div class="score-ring" style="--pct:${Math.round(a.sincerityScore)}; width:68px; height:68px;">
+                <div class="score-ring-inner">
+                  <div style="font-size:16px; font-weight:900;">${Math.round(a.sincerityScore)}</div>
+                  <div style="font-size:9px; color:var(--text-muted);">성실도</div>
+                </div>
+              </div>
+              <div style="font-size:12.5px; color:#cbd5e1;">
+                <div>총 제출: <strong>${a.totalSubs}건</strong> (정시 ${a.onTimeCount}건 / 지각 ${a.lateCount}건)</div>
+                <div style="margin-top:2px;">문항 정답률: <strong>${a.accuracyRate}%</strong> · 연속 기록: <strong>${st.streak}회</strong></div>
+              </div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-row-top"><span>숙제 제출률</span><span style="color:#7dd3fc;">${a.hwSubmitPct}%</span></div>
+              <div class="bar-bg"><div class="bar-fill-cyan" style="width:${a.hwSubmitPct}%;"></div></div>
+            </div>
+            <div class="bar-row" style="margin-bottom:0;">
+              <div class="bar-row-top"><span>문항 정답률</span><span style="color:#6ee7b7;">${a.accuracyRate}%</span></div>
+              <div class="bar-bg"><div class="bar-fill-emerald" style="width:${a.accuracyRate}%;"></div></div>
+            </div>
+          </div>
+
+          <!-- 2. 시험 결과 -->
+          <div style="margin-top:14px; padding:15px; border-radius:16px; background:rgba(2,6,23,0.65); border:1px solid rgba(148,163,184,0.2);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <strong style="font-size:14px;">📋 시험 결과 & 등수</strong>
+              <span class="tag tag-violet">${exSummary.records.length > 0 ? `평균 ${exSummary.avgScore}점` : "응시 기록 없음"}</span>
+            </div>
+
+            ${exSummary.records.length === 0 ? `
+              <div class="empty-state" style="padding:14px;">입력된 시험 결과가 없습니다.</div>
+            ` : `
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                ${exSummary.records.map((r) => {
+                  const pct = Math.min(100, Math.round((r.score / Math.max(1, r.maxScore)) * 100));
+                  return `
+                    <div style="padding:10px 12px; border-radius:12px; background:rgba(15,23,42,0.85); border:1px solid rgba(148,163,184,0.16);">
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <div>
+                          <strong>${esc(r.title)}</strong>
+                          <span style="font-size:11.5px; color:var(--text-muted); margin-left:6px;">${esc(r.examDate)} · ${esc(r.unit)}</span>
+                        </div>
+                        <div>
+                          <span class="tag tag-amber">${r.score} / ${r.maxScore}점</span>
+                          <span class="tag tag-cyan" style="margin-left:4px;">${r.rank}위 / ${r.totalTakers}명 (평균 ${r.avg}점)</span>
+                        </div>
+                      </div>
+                      <div class="bar-bg" style="margin-top:7px;"><div class="bar-fill-amber" style="width:${pct}%;"></div></div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            `}
+          </div>
+
+          <!-- 3. 취약 유형 · 단원 분석 -->
+          <div style="margin-top:14px; padding:15px; border-radius:16px; background:rgba(2,6,23,0.65); border:1px solid rgba(148,163,184,0.2);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <strong style="font-size:14px;">🎯 취약 유형 · 단원 분석</strong>
+              <span class="tag tag-rose">누적 오답 ${a.totalWrong}문항</span>
+            </div>
+
+            ${a.unitList.length === 0 ? `
+              <div class="empty-state" style="padding:14px;">제출된 단원별 오답 데이터가 없습니다.</div>
+            ` : a.unitList.map((u) => `
+              <div class="bar-row">
+                <div class="bar-row-top">
+                  <span>${esc(u.unit)} <span style="font-size:11px; color:var(--text-muted);">(오답 ${u.wrongQ}문항)</span></span>
+                  <span style="color:${u.accuracy < 75 ? "#fda4af" : "#6ee7b7"};">${u.accuracy}%</span>
+                </div>
+                <div class="bar-bg"><div class="${u.accuracy < 75 ? "bar-fill-rose" : "bar-fill-cyan"}" style="width:${u.accuracy}%;"></div></div>
+              </div>
+            `).join("")}
+
+            ${a.topWrongNums.length > 0 ? `
+              <div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">
+                ${a.topWrongNums.map((w) => `<span class="tag tag-rose">${w.num}번 (${w.cnt}회 오답)</span>`).join("")}
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `);
+    }
+
+    function renderStudent(root, user) {
+      const stage = getStudentStage(user);
+      const milestone = getMilestone(user);
+      const cls = getClassById(user.classId);
+
+      const seasonBanner = cls.seasonEnded ? `
+        <div class="season-end-banner">
+          <div>
+            <div style="font-weight:900; font-size:15px; color:#fde68a;">
+              ${esc(cls.name)} 시즌 ${cls.season} 종료 · ${esc(cls.championName)}
+            </div>
+            <div style="font-size:12.5px; color:#e2e8f0; margin-top:2px;">
+              최종 6레벨 도달로 시즌 종료 조건이 달성되었습니다.
+            </div>
+          </div>
+          <span class="tag tag-amber">SEASON ${cls.season}</span>
+        </div>
+      ` : "";
+
+      const boxPanel = user.pendingBoxPick && !user.chosenSixStage ? `
+        <div class="panel" style="border-color: rgba(251, 191, 36, 0.65);">
+          <div class="panel-title">
+            <span>운명의 3상자</span>
+            <span class="tag tag-amber">1개 선택</span>
+          </div>
+          <p class="panel-sub">30점에 도달했습니다. 상자 하나를 선택해 Level 6 별을 확인하세요.</p>
+          <div class="three-boxes-grid">
+            <div class="mystery-box" onclick="chooseSixBox(0)">
+              <span class="box-icon">📦</span>
+              <div style="font-weight:900;">상자 1</div>
+            </div>
+            <div class="mystery-box" onclick="chooseSixBox(1)">
+              <span class="box-icon">📦</span>
+              <div style="font-weight:900;">상자 2</div>
+            </div>
+            <div class="mystery-box" onclick="chooseSixBox(2)">
+              <span class="box-icon">📦</span>
+              <div style="font-weight:900;">상자 3</div>
+            </div>
+          </div>
+        </div>
+      ` : "";
+
+      let body = "";
+      if (state.studentTab === "home") body = renderStudentHomeDashboard(user, stage, milestone, cls);
+      else if (state.studentTab === "homework") body = renderStudentHomework(user);
+      else if (state.studentTab === "study") body = renderStudyTrackerTab(user);
+      else if (state.studentTab === "report") body = renderStudentReport(user, stage, cls);
+      else if (state.studentTab === "ranking") body = renderRanking(user.id);
+      else if (state.studentTab === "codex") body = renderCodex(stage);
+      else body = renderProfilePanel(user);
+
+      root.innerHTML = `
+        ${seasonBanner}
+        ${boxPanel}
+        ${body}
+      `;
+    }
+
+    function renderStudentHomeDashboard(user, stage, milestone, cls) {
+      const ranks = getStudentRanks(user);
+      const analytics = computeStudentAnalytics(user);
+      const exSummary = getStudentExamSummary(user.id);
+      const hw = state.homework;
+
+      return `
+        <section class="student-profile-banner">
+          <div class="profile-bg-art">${renderStarSvg(stage, 210)}</div>
+          <div class="profile-content">
+            <div class="star-avatar-box">${renderStarSvg(stage, 90)}</div>
+            <div>
+              <div style="font-size:11px; font-weight:800; letter-spacing:0.08em; color:#7dd3fc;">MY LEARNING</div>
+              <div class="student-name-line" style="margin-top:2px;">
+                <span class="student-name-big">안녕하세요, ${esc(user.name)}님</span>
+                <span class="level-emoji-badge">${stage.emoji}</span>
+                <span class="stage-pill">Level ${stage.level} ${stage.name}</span>
+              </div>
+              <p style="color:#cbd5e1; font-size:13.5px; margin-top:6px;">${esc(user.grade)} · ${esc(cls.name)} · 오늘 해야 할 학습과 별 진화를 확인하세요.</p>
+
+              <div class="metrics-row">
+                <div class="metric-chip">
+                  <span class="k">누적 점수</span>
+                  <span class="v">${user.score}점</span>
+                </div>
+                <div class="metric-chip">
+                  <span class="k">반 / 전체 순위</span>
+                  <span class="v">${ranks.classRank}위 / ${ranks.allRank}위</span>
+                </div>
+                <div class="metric-chip">
+                  <span class="k">연속 기록</span>
+                  <span class="v">${user.streak}회</span>
+                </div>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; font-size:12px; color:#94a3b8; margin-top:12px;">
+                <span>${milestone.label}</span>
+                <span>${milestone.text}</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${milestone.pct}%;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="summary-2x2">
+          <div class="sum-card" onclick="setStudentTab('homework')">
+            <div class="sum-card-head">
+              <span class="sum-ico">📖</span>
+              <span>해야 할 과제</span>
+            </div>
+            <div class="sum-val">${analytics.pendingHwCount}개</div>
+          </div>
+
+          <div class="sum-card" onclick="setStudentTab('homework')">
+            <div class="sum-card-head">
+              <span class="sum-ico" style="background:rgba(251,191,36,0.18); color:#fde68a;">⏰</span>
+              <span>마감 일시</span>
+            </div>
+            <div class="sum-val" style="font-size:15.5px;">${esc(formatDueDisplay(hw))}</div>
+          </div>
+
+          <div class="sum-card" onclick="setStudentTab('report')">
+            <div class="sum-card-head">
+              <span class="sum-ico" style="background:rgba(52,211,153,0.18); color:#6ee7b7;">✅</span>
+              <span>과제 성실도</span>
+            </div>
+            <div class="sum-val">${analytics.sincerityScore}점</div>
+          </div>
+
+          <div class="sum-card" onclick="setStudentTab('report')">
+            <div class="sum-card-head">
+              <span class="sum-ico" style="background:rgba(168,85,247,0.2); color:#d8b4fe;">📋</span>
+              <span>최근 시험</span>
+            </div>
+            <div class="sum-val" style="font-size:17px;">${exSummary.latest ? `${exSummary.latest.score}점 (${exSummary.latest.rank}위)` : "기록 없음"}</div>
+          </div>
+        </div>
+
+        <div class="report-cta-card" onclick="setStudentTab('report')">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <div style="width:44px; height:44px; border-radius:14px; background:rgba(56,189,248,0.18); display:grid; place-items:center; font-size:22px; flex-shrink:0;">📊</div>
+            <div>
+              <div style="font-weight:900; font-size:16px;">내 학습 리포트 보기</div>
+              <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">시험 등수 · 과제 성실도 · 단원별 오답·취약 분석</div>
+            </div>
+          </div>
+          <span style="font-weight:800; color:#7dd3fc; font-size:13.5px; white-space:nowrap;">열기 ›</span>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>지금 해야 할 과제</span>
+            <span class="tag ${analytics.currentHwSubmitted ? "tag-emerald" : "tag-amber"}">${analytics.currentHwSubmitted ? "제출 완료" : "미제출"}</span>
+          </div>
+          <p class="panel-sub" style="margin-bottom:12px;">${esc(hw.title)} (${hw.rangeStart}번 ~ ${hw.rangeEnd}번 · 마감 ${esc(formatDueDisplay(hw))})</p>
+          <div style="font-size:13px; color:#cbd5e1; margin-bottom:14px;">${esc(hw.notice)}</div>
+          <button class="btn btn-primary" style="width:100%;" onclick="setStudentTab('homework')">
+            ${analytics.currentHwSubmitted ? "추가 제출 / 내역 보기" : "숙제 제출하러 가기 (+1점)"}
+          </button>
+        </div>
+      `;
+    }
+
+    function setStudentTab(tab) {
+      state.studentTab = tab;
+      saveLocalCache(state);
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setReportPeriod(p) {
+      state.reportPeriod = p;
+      saveLocalCache(state);
+      render();
+    }
+
+    function setReportSection(sec) {
+      state.reportSection = sec;
+      saveLocalCache(state);
+      render();
+    }
+
+    function renderStudentReport(user, stage, cls) {
+      const ranks = getStudentRanks(user);
+      const a = computeStudentAnalytics(user);
+      const exSummary = getStudentExamSummary(user.id);
+      const sec = state.reportSection || "ALL";
+
+      const diagnosisText = a.sincerityScore >= 85
+        ? `과제 성실도 ${a.sincerityScore}점 — 매우 안정적인 학습 루틴을 유지하고 있습니다. 현재 ${stage.name}(Lv.${stage.level}) 단계로 순항 중입니다.`
+        : a.sincerityScore >= 50
+        ? `과제 성실도 ${a.sincerityScore}점 — 꾸준한 제출이 이어지고 있으나 미제출·지각 관리가 필요합니다. 마감 시간(${formatDueDisplay(state.homework)}) 전 정시 제출 루틴이 성적 반등의 핵심입니다.`
+        : `과제 성실도 ${a.sincerityScore}점 — 마감 전 정시 제출 루틴을 먼저 잡아보세요. 숙제를 제출할 때마다 +1점과 함께 별이 진화합니다.`;
+
+      const showSec1 = sec === "ALL" || sec === "SEC1";
+      const showSec2 = sec === "ALL" || sec === "SEC2";
+      const showSec3 = sec === "ALL" || sec === "SEC3";
+
+      return `
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+            <div>
+              <div style="font-size:11px; font-weight:800; letter-spacing:0.08em; color:#7dd3fc;">LEARNING ANALYTICS</div>
+              <h2 style="font-size:24px; font-weight:900; margin-top:2px;">📊 내 학습 리포트</h2>
+              <p style="font-size:13px; color:var(--text-muted); margin-top:4px;">1) 시험 등수 · 2) 과제 성실도 · 3) 단원·문항별 오답·취약을 한눈에 확인하세요.</p>
+              <div style="margin-top:8px; font-size:14px; font-weight:800;">
+                ${esc(user.name)} <span style="color:#7dd3fc; font-weight:700; margin-left:6px;">${esc(user.grade)} · ${esc(cls.name)}</span>
+              </div>
+            </div>
+            <button class="btn btn-ghost btn-sm no-print" onclick="window.print()">🖨️ 인쇄</button>
+          </div>
+
+          <div class="report-seg-bar no-print" style="margin-top:16px;">
+            <button type="button" class="seg-btn ${state.reportPeriod === "ALL" ? "active" : ""}" onclick="setReportPeriod('ALL')">전체 기간</button>
+            <button type="button" class="seg-btn ${state.reportPeriod === "LAST10" ? "active" : ""}" onclick="setReportPeriod('LAST10')">최근 10회</button>
+            <button type="button" class="seg-btn ${state.reportPeriod === "DAYS30" ? "active" : ""}" onclick="setReportPeriod('DAYS30')">최근 30일</button>
+          </div>
+
+          <div style="padding:16px; border-radius:16px; background:var(--bg-card-dark); border:1px solid rgba(251,191,36,0.35);">
+            <div style="font-size:13px; font-weight:900; color:#fde68a; margin-bottom:6px;">✨ 핵심 학습 진단</div>
+            <div style="font-size:13.5px; color:#e2e8f0; line-height:1.6;">${diagnosisText}</div>
+          </div>
+        </div>
+
+        <div class="report-jump-grid no-print">
+          <button type="button" class="jump-chip ${sec === "ALL" ? "active" : ""}" onclick="setReportSection('ALL')">📊 전체 보기</button>
+          <button type="button" class="jump-chip ${sec === "SEC1" ? "active" : ""}" onclick="setReportSection('SEC1')">📈 1. 시험 등수</button>
+          <button type="button" class="jump-chip ${sec === "SEC2" ? "active" : ""}" onclick="setReportSection('SEC2')">📖 2. 과제 성실도</button>
+          <button type="button" class="jump-chip ${sec === "SEC3" ? "active" : ""}" onclick="setReportSection('SEC3')">🎯 3. 오답 · 취약</button>
+        </div>
+
+        ${showSec1 ? `
+          <div class="panel">
+            <div class="panel-title">
+              <span><span class="sec-num-badge">01</span>시험 등수 · 성적 추이</span>
+              <span class="tag tag-amber">Level ${stage.level} ${stage.name} ${stage.emoji}</span>
+            </div>
+            <p class="panel-sub">응시한 시험 점수, 전체 평균 대비 성적 및 반·전체 등수입니다.</p>
+
+            <div class="metrics-row" style="margin-top:0; margin-bottom:14px;">
+              <div class="metric-chip" style="flex:1;">
+                <span class="k">시험 평균 점수</span>
+                <span class="v" style="color:#fde68a;">${exSummary.avgScore !== null ? `${exSummary.avgScore}점` : "-"}</span>
+              </div>
+              <div class="metric-chip" style="flex:1;">
+                <span class="k">최근 시험 등수</span>
+                <span class="v" style="color:#7dd3fc;">${exSummary.latest ? `${exSummary.latest.rank}위 / ${exSummary.latest.totalTakers}명` : "-"}</span>
+              </div>
+              <div class="metric-chip" style="flex:1;">
+                <span class="k">${esc(cls.name)} 활동 순위</span>
+                <span class="v">${ranks.classRank}위 / ${ranks.classTotal}명</span>
+              </div>
+            </div>
+
+            ${exSummary.records.length === 0 ? `
+              <div class="empty-state">아직 입력된 시험 성적이 없습니다.</div>
+            ` : `
+              <div style="display:flex; flex-direction:column; gap:9px;">
+                ${exSummary.records.map((r) => `
+                  <div style="padding:12px 14px; border-radius:14px; background:var(--bg-card-dark); border:1px solid rgba(148,163,184,0.18); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <div>
+                      <strong>${esc(r.title)}</strong>
+                      <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">응시일: ${esc(r.examDate)} · 단원: ${esc(r.unit)} · 전체 평균 ${r.avg}점</div>
+                    </div>
+                    <div>
+                      <span class="tag tag-amber">${r.score} / ${r.maxScore}점</span>
+                      <span class="tag tag-cyan" style="margin-left:4px;">${r.rank}위 (${r.totalTakers}명 중)</span>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            `}
+          </div>
+        ` : ""}
+
+        ${showSec2 ? `
+          <div class="panel">
+            <div class="panel-title">
+              <span><span class="sec-num-badge" style="background:rgba(52,211,153,0.2); color:#6ee7b7;">02</span>과제 성실도 & 제출 분석</span>
+              <span class="tag tag-emerald">성실도 ${a.sincerityScore}점</span>
+            </div>
+            <p class="panel-sub">기한 내 정시 제출 성실도, 문항 정답률 및 최근 제출 이력입니다.</p>
+
+            <div class="ring-wrap">
+              <div class="score-ring" style="--pct:${Math.round(a.sincerityScore)};">
+                <div class="score-ring-inner">
+                  <div style="font-size:20px; font-weight:900;">${Math.round(a.sincerityScore)}</div>
+                  <div style="font-size:10px; color:var(--text-muted);">/ 100점</div>
+                </div>
+              </div>
+              <div>
+                <div style="font-weight:900; font-size:16px;">과제 성실도 지수</div>
+                <div style="font-size:13px; color:#cbd5e1; margin-top:3px;">과제 제출률 <strong>${a.hwSubmitPct}%</strong> · 총 ${a.totalSubs}건 제출</div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">연속 제출 기록 ${user.streak}회</div>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+              <span class="tag tag-emerald">정시 완료 ${a.onTimeCount}건</span>
+              <span class="tag tag-amber">지각 제출 ${a.lateCount}건</span>
+              <span class="tag tag-rose">현재 미제출 ${a.pendingHwCount}건</span>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-row-top">
+                <span>문항 정답률 (오답 제외 비율)</span>
+                <span style="color:#7dd3fc;">${a.accuracyRate}%</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fill-cyan" style="width:${a.accuracyRate}%;"></div></div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-row-top">
+                <span>올클리어(다 맞음) 달성률</span>
+                <span style="color:#6ee7b7;">${a.perfectRate}%</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fill-emerald" style="width:${a.perfectRate}%;"></div></div>
+            </div>
+
+            <div style="font-weight:900; font-size:14px; margin:16px 0 8px;">최근 과제 제출 히스토리</div>
+            ${a.filtered.length === 0 ? `<div class="empty-state">기간 내 제출된 과제 이력이 없습니다.</div>` : `
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                ${a.filtered.slice(0, 8).map((m) => `
+                  <div style="padding:11px 13px; border-radius:13px; background:var(--bg-card-dark); border:1px solid rgba(148,163,184,0.16); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <div>
+                      <span class="tag ${m.isLate ? "tag-amber" : "tag-emerald"}" style="margin-right:6px;">${m.isLate ? "지각" : "정시"}</span>
+                      <strong>${esc(m.homeworkTitle)}</strong>
+                      <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">
+                        ${m.submittedAt} · ${m.perfectScore ? "다 맞음 (100%)" : (m.wrongQuestions.length ? `오답 ${m.wrongQuestions.length}문항 (${m.wrongQuestions.join(", ")}번)` : "오답 없음")}
+                      </div>
+                    </div>
+                    <span class="tag tag-amber">+${m.pointsAwarded}점</span>
+                  </div>
+                `).join("")}
+              </div>
+            `}
+          </div>
+        ` : ""}
+
+        ${showSec3 ? `
+          <div class="panel">
+            <div class="panel-title">
+              <span><span class="sec-num-badge" style="background:rgba(251,191,36,0.2); color:#fde68a;">03</span>단원별 · 문항별 오답·취약</span>
+              <span class="tag tag-amber">총 오답 ${a.totalWrong}문항</span>
+            </div>
+            <p class="panel-sub">오답이 집중된 단원과 자주 틀린 문항 번호를 분석합니다.</p>
+
+            <div style="font-weight:900; font-size:14px; margin-bottom:10px;">단원별 정답률 분포 (취약순)</div>
+            ${a.unitList.length === 0 ? `
+              <div class="empty-state" style="margin-bottom:14px;">숙제를 제출하면 단원별 정답률이 자동 분석됩니다.</div>
+            ` : a.unitList.map((u) => `
+              <div class="bar-row">
+                <div class="bar-row-top">
+                  <span>${esc(u.unit)} <span style="font-size:11.5px; color:var(--text-muted);">(${u.subs}회 · 오답 ${u.wrongQ}문항)</span></span>
+                  <span style="color:${u.accuracy < 75 ? "#fda4af" : "#6ee7b7"};">${u.accuracy}%</span>
+                </div>
+                <div class="bar-bg">
+                  <div class="${u.accuracy < 75 ? "bar-fill-rose" : "bar-fill-amber"}" style="width:${u.accuracy}%;"></div>
+                </div>
+              </div>
+            `).join("")}
+
+            <div style="font-weight:900; font-size:14px; margin:16px 0 8px;">자주 틀린 번호 TOP</div>
+            ${a.topWrongNums.length === 0 ? `
+              <div class="empty-state">기록된 오답 번호가 없습니다. 완벽해요!</div>
+            ` : `
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                ${a.topWrongNums.map((w) => `
+                  <span class="tag tag-rose" style="padding:6px 12px; font-size:12.5px;">${w.num}번 (${w.cnt}회 오답)</span>
+                `).join("")}
+              </div>
+            `}
+          </div>
+        ` : ""}
+      `;
+    }
+
+    function renderStudentHomework(user) {
+      const hw = state.homework;
+      const start = Math.max(1, Number(hw.rangeStart || 1));
+      const end = Math.max(start, Number(hw.rangeEnd || 20));
+      const count = Math.min(80, end - start + 1);
+
+      let chips = "";
+      for (let i = 0; i < count; i++) {
+        const n = start + i;
+        const sel = !perfectFlag && wrongSet.has(n);
+        chips += `<button type="button" class="q-chip ${sel ? "selected" : ""}" onclick="toggleWrong(${n})">${n}번</button>`;
+      }
+
+      const mine = state.submissions.filter((s) => s.studentId === user.id);
+
+      return `
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-title">
+              <span>${esc(hw.title)}</span>
+              <span class="tag ${hasAlreadySubmittedCurrentHomework(user.id) ? "tag-emerald" : "tag-cyan"}">
+                ${hasAlreadySubmittedCurrentHomework(user.id) ? "제출 완료 · 틀린 번호 수정 가능 (+0점)" : `${start}번 ~ ${end}번`}
+              </span>
+            </div>
+            <p class="panel-sub">단원: ${esc(hw.unit || "공통")} · 마감: ${esc(formatDueDisplay(hw))} · ${hasAlreadySubmittedCurrentHomework(user.id) ? "이미 제출한 숙제입니다. 틀린 번호만 수정할 수 있으며 점수는 추가로 오르지 않습니다." : esc(hw.notice)}</p>
+
+            <form onsubmit="onSubmitHomework(event)">
+              <div class="form-group">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <label class="form-label" style="margin-bottom:0;">틀린 번호 선택</label>
+                  <button type="button" class="q-chip ${perfectFlag ? "perfect-active" : ""}" onclick="togglePerfect()">다 맞음</button>
+                </div>
+                <div class="question-grid">${chips}</div>
+              </div>
+
+              <div class="form-group" style="margin-top:16px;">
+                <label class="form-label" for="stuPhotoInput">풀이 사진 첨부 / 촬영</label>
+                <input class="input" id="stuPhotoInput" type="file" accept="image/*" capture="environment" onchange="onPhotoSelect(event)" />
+                ${photoUrl ? `<img src="${photoUrl}" alt="첨부 사진" class="photo-thumb" />` : ""}
+              </div>
+
+              <button class="btn btn-primary" style="width:100%; margin-top:8px;" type="submit">${hasAlreadySubmittedCurrentHomework(user.id) ? "틀린 번호 수정 저장 (점수 변동 없음)" : "숙제 제출 (+1점)"}</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title"><span>내 제출 내역 (${mine.length})</span></div>
+            <p class="panel-sub">제출한 숙제 기록입니다.</p>
+            ${mine.length === 0 ? `<div class="empty-state">제출한 숙제가 없습니다.</div>` : `
+              <div style="display:flex; flex-direction:column; gap:10px; max-height:420px; overflow-y:auto;">
+                ${mine.map((m) => `
+                  <div style="padding:12px 14px; border-radius:14px; background:var(--bg-card-dark); border:1px solid rgba(148,163,184,0.18);">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                      <strong>${esc(m.homeworkTitle)}</strong>
+                      <div>
+                        <span class="tag ${m.isLate ? "tag-rose" : "tag-emerald"}">${m.isLate ? "지각" : "정시"}</span>
+                        <span class="tag tag-amber" style="margin-left:4px;">+${m.pointsAwarded}점</span>
+                      </div>
+                    </div>
+                    <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+                      ${m.submittedAt} · ${m.perfectScore ? "다 맞음" : (m.wrongQuestions.length ? `틀린 번호: ${m.wrongQuestions.join(", ")}번` : "오답 없음")}${m.photoDataUrl ? " · 사진 첨부" : ""}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleWrong(n) {
+      perfectFlag = false;
+      if (wrongSet.has(n)) wrongSet.delete(n);
+      else wrongSet.add(n);
+      render();
+    }
+
+    function togglePerfect() {
+      perfectFlag = !perfectFlag;
+      if (perfectFlag) wrongSet.clear();
+      render();
+    }
+
+    function onPhotoSelect(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        photoUrl = r.result;
+        render();
+      };
+      r.readAsDataURL(f);
+    }
+
+    function hasAlreadySubmittedCurrentHomework(studentId) {
+      const hw = state.homework || {};
+      return (state.submissions || []).some(
+        (sub) =>
+          sub.studentId === studentId &&
+          (sub.homeworkTitle === hw.title || (hw.id && sub.homeworkId === hw.id))
+      );
+    }
+
+    async function onSubmitHomework(e) {
+      e.preventDefault();
+      if (!perfectFlag && wrongSet.size === 0 && !photoUrl) {
+        showToast("틀린 번호를 선택하거나 사진을 첨부해 주세요.");
+        return;
+      }
+      const user = getCurrentUser();
+      if (!user) return;
+      const alreadyDone = hasAlreadySubmittedCurrentHomework(user.id);
+      const wrongArr = perfectFlag ? [] : [...wrongSet].sort((a, b) => a - b);
+      const savedPhoto = photoUrl;
+      const totalQ = Math.max(1, Number(state.homework.rangeEnd || 20) - Number(state.homework.rangeStart || 1) + 1);
+      const submittedAt = nowStr();
+      const deadlineStr = state.homework.dueDate ? `${state.homework.dueDate} ${state.homework.dueTime || "23:59"}` : "";
+      const isLate = deadlineStr ? submittedAt > deadlineStr : false;
+
+      await updateState((s) => {
+        const u = s.users.find((x) => x.id === user.id);
+        if (!u) return;
+
+        const existingIdx = s.submissions.findIndex(
+          (sub) =>
+            sub.studentId === u.id &&
+            (sub.homeworkTitle === s.homework.title || (s.homework.id && sub.homeworkId === s.homework.id))
+        );
+
+        if (existingIdx >= 0) {
+          // Re-submission on same homework: only update wrong questions/photo/time, NO score/streak change
+          const prev = s.submissions[existingIdx];
+          s.submissions[existingIdx] = {
+            ...prev,
+            wrongQuestions: wrongArr,
+            perfectScore: perfectFlag,
+            photoDataUrl: savedPhoto || prev.photoDataUrl || "",
+            submittedAt,
+            pointsAwarded: 0,
+            editedAfterSubmit: true
+          };
+        } else {
+          u.score = Number(u.score || 0) + 1;
+          u.streak = Number(u.streak || 0) + 1;
+          checkSixBoxAndSeason(u);
+
+          s.submissions.unshift({
+            id: "sub-" + Date.now(),
+            studentId: u.id,
+            studentName: u.name,
+            classId: u.classId,
+            grade: u.grade,
+            homeworkId: s.homework.id || "hw-default",
+            homeworkTitle: s.homework.title,
+            unit: s.homework.unit || "기본 단원",
+            totalQuestions: totalQ,
+            isLate,
+            wrongQuestions: wrongArr,
+            perfectScore: perfectFlag,
+            photoDataUrl: savedPhoto,
+            submittedAt,
+            pointsAwarded: 1
+          });
+        }
+      });
+
+      wrongSet.clear();
+      perfectFlag = false;
+      photoUrl = "";
+      if (alreadyDone) {
+        showToast("틀린 번호 수정이 완료되었습니다. (점수 변동 없음)");
+      } else {
+        showToast(isLate ? "지각 제출 완료 (+1점)" : "정시 제출 완료! (+1점)");
+      }
+    }
+
+    async function chooseSixBox(idx) {
+      const user = getCurrentUser();
+      if (!user) return;
+      const pickedId = FINAL_SIX_IDS[Math.floor(Math.random() * FINAL_SIX_IDS.length)];
+      const pickedStage = STAR_STAGES[pickedId];
+
+      await updateState((s) => {
+        const u = s.users.find((x) => x.id === user.id);
+        if (!u) return;
+        u.chosenSixStage = pickedId;
+        u.pendingBoxPick = false;
+        checkSixBoxAndSeason(u);
+      });
+
+      openModal(`
+        <div style="text-align:center;">
+          <div style="font-size:13px; color:#fde68a; font-weight:800;">상자 ${idx + 1} 선택 결과</div>
+          <div style="margin:14px auto; width:120px;">${renderStarSvg(pickedStage, 120)}</div>
+          <h3 style="font-size:24px; font-weight:900;">Level 6 ${pickedStage.name} ${pickedStage.emoji}</h3>
+          <p style="color:#cbd5e1; font-size:14px; margin-top:8px;">${pickedStage.desc}</p>
+          <button class="btn btn-primary" style="margin-top:18px; width:100%;" onclick="closeModal()">확인</button>
+        </div>
+      `);
+    }
+
+
+    /* =========================================================================
+       순공 시간 측정 · 다이나믹 아일랜드/라이브 바 · 타임 체크 · 과목 그래프 · 순위 (+10점)
+       ========================================================================= */
+    const ACTIVE_TIMER_KEY = "msm_active_study_timer_v12";
+    const DEFAULT_SUBJECTS = ["수학", "영어", "과학", "국어"];
+
+    function currentMonthKey(d = new Date()) {
+      const p = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}`;
+    }
+
+    function currentDateKey(d = new Date()) {
+      const p = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    }
+
+    function formatDurationSec(totalSec) {
+      const s = Math.max(0, Math.floor(Number(totalSec || 0)));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      const p = (n) => String(n).padStart(2, "0");
+      if (h > 0) return `${h}:${p(m)}:${p(sec)}`;
+      return `${p(m)}:${p(sec)}`;
+    }
+
+    function formatMinutesLabel(sec) {
+      const mins = Math.round((Number(sec || 0) / 60) * 10) / 10;
+      if (mins >= 60) {
+        const h = Math.floor(mins / 60);
+        const rm = Math.round(mins % 60);
+        return `${h}시간 ${rm}분`;
+      }
+      return `${mins}분`;
+    }
+
+    function loadActiveTimer() {
+      try {
+        const raw = localStorage.getItem(ACTIVE_TIMER_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveActiveTimer(obj) {
+      try {
+        if (!obj) localStorage.removeItem(ACTIVE_TIMER_KEY);
+        else localStorage.setItem(ACTIVE_TIMER_KEY, JSON.stringify(obj));
+      } catch (e) {}
+    }
+
+    function getElapsedActiveSec(timerObj = loadActiveTimer()) {
+      if (!timerObj || !timerObj.running || !timerObj.startedAt) return 0;
+      const diff = Math.floor((Date.now() - Number(timerObj.startedAt)) / 1000);
+      return Math.max(0, diff);
+    }
+
+    function getUserSubjects(userId) {
+      const custom = (state.studySubjectsByUser && state.studySubjectsByUser[userId]) || [];
+      return [...new Set([...DEFAULT_SUBJECTS, ...custom])];
+    }
+
+    async function addCustomSubject(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+      const inp = document.getElementById("newSubjectInput");
+      const subj = String(inp && inp.value || "").trim();
+      if (!subj) return;
+      await updateState((s) => {
+        if (!s.studySubjectsByUser) s.studySubjectsByUser = {};
+        const prev = Array.isArray(s.studySubjectsByUser[user.id]) ? s.studySubjectsByUser[user.id] : [];
+        if (!prev.includes(subj) && !DEFAULT_SUBJECTS.includes(subj)) {
+          prev.push(subj);
+        }
+        s.studySubjectsByUser[user.id] = prev;
+      });
+      state.selectedSubject = subj;
+      if (inp) inp.value = "";
+      showToast(`'${subj}' 과목이 추가되었습니다.`);
+    }
+
+    function startStudyTimer(subjectOverride = null) {
+      const user = getCurrentUser();
+      if (!user || user.role !== "student") return;
+      const selEl = document.getElementById("studySubjectSelect");
+      const subj = subjectOverride || (selEl && selEl.value) || state.selectedSubject || getUserSubjects(user.id)[0] || "수학";
+      state.selectedSubject = subj;
+
+      const existing = loadActiveTimer();
+      if (existing && existing.running && existing.userId === user.id) {
+        // Switch subject seamlessly by saving previous segment first
+        stopAndSaveStudyTimer(true);
+      }
+
+      saveActiveTimer({
+        userId: user.id,
+        userName: user.name,
+        subject: subj,
+        startedAt: Date.now(),
+        running: true
+      });
+      renderDynamicIsland();
+      render();
+      showToast(`${subj} 순공 측정을 시작했습니다.`);
+    }
+
+    async function stopAndSaveStudyTimer(silent = false) {
+      const t = loadActiveTimer();
+      if (!t || !t.running) {
+        saveActiveTimer(null);
+        renderDynamicIsland();
+        return;
+      }
+      const elapsedSec = getElapsedActiveSec(t);
+      saveActiveTimer(null);
+      renderDynamicIsland();
+
+      if (elapsedSec < 2) {
+        if (!silent) render();
+        return;
+      }
+
+      const now = new Date();
+      const monthKey = currentMonthKey(now);
+      const dateKey = currentDateKey(now);
+      const timeStr = nowStr();
+
+      await updateState((s) => {
+        if (!Array.isArray(s.studySessions)) s.studySessions = [];
+        s.studySessions.unshift({
+          id: "st-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          studentId: t.userId,
+          studentName: t.userName,
+          subject: t.subject || "수학",
+          seconds: elapsedSec,
+          monthKey,
+          dateKey,
+          endedAt: timeStr
+        });
+      });
+
+      if (!silent) {
+        showToast(`${t.subject} 순공 ${formatMinutesLabel(elapsedSec)} 기록이 저장되었습니다.`);
+      }
+    }
+
+    function openFloatingMiniTimer() {
+      const t = loadActiveTimer();
+      const subj = (t && t.subject) || state.selectedSubject || "수학";
+      const pop = window.open(
+        "",
+        "msm_study_island_pop",
+        "width=360,height=170,resizable=yes,scrollbars=no,top=40,left=80"
+      );
+      if (!pop) {
+        showToast("팝업이 차단되었습니다. 상단 다이나믹 아일랜드 바를 이용해 주세요.");
+        return;
+      }
+      pop.document.write(`
+        <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>msm 순공 아일랜드</title>
+        <style>
+          body{margin:0;background:#050812;color:#f8fafc;font-family:-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;}
+          .pill{padding:14px 22px;border-radius:999px;background:#0f172a;border:1px solid #38bdf8;box-shadow:0 10px 30px rgba(56,189,248,0.25);text-align:center;}
+          .t{font-size:26px;font-weight:900;color:#7dd3fc;margin-top:4px;}
+          .s{font-size:12px;color:#cbd5e1;font-weight:700;}
+        </style></head><body>
+        <div class="pill"><div class="s">LIVE · ${subj} 순공 중</div><div class="t" id="popClock">00:00</div></div>
+        <script>
+          setInterval(function(){
+            try{
+              var raw = localStorage.getItem("${ACTIVE_TIMER_KEY}");
+              if(!raw){ document.getElementById("popClock").textContent="대기 중"; return; }
+              var o = JSON.parse(raw);
+              if(!o || !o.running){ document.getElementById("popClock").textContent="대기 중"; return; }
+              var sec = Math.max(0, Math.floor((Date.now() - Number(o.startedAt))/1000));
+              var m = String(Math.floor(sec/60)).padStart(2,"0");
+              var s = String(sec%60).padStart(2,"0");
+              document.getElementById("popClock").textContent = m + ":" + s;
+            }catch(e){}
+          }, 500);
+        <\/script></body></html>
+      `);
+    }
+
+    function renderDynamicIsland() {
+      const bar = document.getElementById("dynamicIslandBar");
+      if (!bar) return;
+      const user = getCurrentUser();
+      const t = loadActiveTimer();
+      if (!user || user.role !== "student" || !t || !t.running || t.userId !== user.id) {
+        bar.style.display = "none";
+        bar.innerHTML = "";
+        return;
+      }
+      const sec = getElapsedActiveSec(t);
+      bar.style.display = "inline-flex";
+      bar.innerHTML = `
+        <span class="island-pulse"></span>
+        <span>${esc(t.subject)}</span>
+        <span id="islandTimerText" style="color:#7dd3fc; font-variant-numeric:tabular-nums;">${formatDurationSec(sec)}</span>
+        <button type="button" class="btn btn-danger btn-sm" style="padding:3px 9px; font-size:11px; border-radius:999px;" onclick="stopAndSaveStudyTimer(false)">종료</button>
+      `;
+    }
+
+    function getStudentStudySeconds(studentId, monthKey = null) {
+      const saved = (state.studySessions || [])
+        .filter((s) => s.studentId === studentId && (!monthKey || s.monthKey === monthKey))
+        .reduce((acc, s) => acc + Number(s.seconds || 0), 0);
+      const t = loadActiveTimer();
+      let live = 0;
+      if (t && t.running && t.userId === studentId) {
+        const nowM = currentMonthKey();
+        if (!monthKey || monthKey === nowM) {
+          live = getElapsedActiveSec(t);
+        }
+      }
+      return saved + live;
+    }
+
+    // 한달 전체 1등에게 +10점 자동 반영 (월별 idempotent 처리)
+    async function applyMonthlyTop1Bonus(monthKey = currentMonthKey()) {
+      const approved = state.users.filter((u) => u.role === "student" && u.status === "approved");
+      if (approved.length === 0) return;
+
+      const sortedByStudy = [...approved].sort(
+        (a, b) => getStudentStudySeconds(b.id, monthKey) - getStudentStudySeconds(a.id, monthKey)
+      );
+      const topStudent = sortedByStudy[0];
+      const topSec = topStudent ? getStudentStudySeconds(topStudent.id, monthKey) : 0;
+      if (!topStudent || topSec <= 0) return;
+
+      const alreadyClaimedId = state.monthlyBonusClaimed && state.monthlyBonusClaimed[monthKey];
+      if (alreadyClaimedId === topStudent.id) return;
+
+      await updateState((s) => {
+        if (!s.monthlyBonusClaimed) s.monthlyBonusClaimed = {};
+        const prevWinnerId = s.monthlyBonusClaimed[monthKey];
+        if (prevWinnerId && prevWinnerId !== topStudent.id) {
+          const prevWinner = s.users.find((x) => x.id === prevWinnerId);
+          if (prevWinner) {
+            prevWinner.score = Math.max(0, Number(prevWinner.score || 0) - 10);
+          }
+        }
+        const currWinner = s.users.find((x) => x.id === topStudent.id);
+        if (currWinner && s.monthlyBonusClaimed[monthKey] !== topStudent.id) {
+          currWinner.score = Number(currWinner.score || 0) + 10;
+          s.monthlyBonusClaimed[monthKey] = topStudent.id;
+          checkSixBoxAndSeason(currWinner);
+        }
+      });
+    }
+
+    function renderStudyTrackerTab(user) {
+      const monthKey = state.studyMonth || currentMonthKey();
+      const subjects = getUserSubjects(user.id);
+      const activeSubj = state.selectedSubject && subjects.includes(state.selectedSubject)
+        ? state.selectedSubject
+        : subjects[0];
+      const t = loadActiveTimer();
+      const isRunningMine = !!(t && t.running && t.userId === user.id);
+
+      const monthSessions = (state.studySessions || []).filter(
+        (s) => s.studentId === user.id && s.monthKey === monthKey
+      );
+      const monthTotalSec = getStudentStudySeconds(user.id, monthKey);
+
+      // Subject breakdown for graph
+      const subjTotals = {};
+      subjects.forEach((sb) => { subjTotals[sb] = 0; });
+      monthSessions.forEach((s) => {
+        const sb = s.subject || "기타";
+        subjTotals[sb] = (subjTotals[sb] || 0) + Number(s.seconds || 0);
+      });
+      if (isRunningMine && currentMonthKey() === monthKey) {
+        const sb = t.subject || "수학";
+        subjTotals[sb] = (subjTotals[sb] || 0) + getElapsedActiveSec(t);
+      }
+      const maxSubjSec = Math.max(1, ...Object.values(subjTotals));
+
+      // Daily heatmap cells for selected month (1 ~ 31)
+      const [yStr, mStr] = monthKey.split("-");
+      const yNum = Number(yStr) || 2026;
+      const mNum = Number(mStr) || 12;
+      const daysInMonth = new Date(yNum, mNum, 0).getDate();
+      const dailySecMap = {};
+      monthSessions.forEach((s) => {
+        const dKey = s.dateKey || "";
+        dailySecMap[dKey] = (dailySecMap[dKey] || 0) + Number(s.seconds || 0);
+      });
+      if (isRunningMine && currentMonthKey() === monthKey) {
+        const todayKey = currentDateKey();
+        dailySecMap[todayKey] = (dailySecMap[todayKey] || 0) + getElapsedActiveSec(t);
+      }
+      const maxDaySec = Math.max(1, ...Object.values(dailySecMap));
+
+      // Visit logs for this student
+      const myVisits = (state.visitLogs || [])
+        .filter((v) => v.studentId === user.id)
+        .slice(0, 12);
+
+      // Available months list
+      const monthsSet = new Set([currentMonthKey(), monthKey]);
+      (state.studySessions || []).forEach((s) => { if (s.monthKey) monthsSet.add(s.monthKey); });
+      const monthsList = [...monthsSet].sort().reverse();
+
+      return `
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-title">
+              <span>⏱️ 순공 시간 측정 & 과목</span>
+              <span class="tag ${isRunningMine ? "tag-emerald" : "tag-cyan"}">${isRunningMine ? "측정 중" : "대기 중"}</span>
+            </div>
+            <p class="panel-sub">웹사이트를 나가면 측정이 멈추지만, <strong>핸드폰 화면을 껐을 때는 계속 유지</strong>됩니다. 상단 다이나믹 아일랜드·삼성 라이브 바에서도 바로 확인할 수 있어요.</p>
+
+            <div class="form-group">
+              <label class="form-label" for="studySubjectSelect">공부할 과목 선택</label>
+              <select class="select" id="studySubjectSelect" onchange="state.selectedSubject = this.value; render();">
+                ${subjects.map((sb) => `<option value="${escAttr(sb)}" ${sb === activeSubj ? "selected" : ""}>${esc(sb)}</option>`).join("")}
+              </select>
+            </div>
+
+            <div style="padding:16px; border-radius:16px; background:var(--bg-card-dark); border:1px solid rgba(56,189,248,0.3); text-align:center; margin-bottom:14px;">
+              <div style="font-size:12px; color:#7dd3fc; font-weight:800;">
+                ${isRunningMine ? `${esc(t.subject)} 순공 측정 중` : `${esc(activeSubj)} 준비됨`}
+              </div>
+              <div id="mainTimerClock" style="font-size:34px; font-weight:900; margin:4px 0; font-variant-numeric:tabular-nums;">
+                ${formatDurationSec(isRunningMine ? getElapsedActiveSec(t) : 0)}
+              </div>
+              <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
+                ${!isRunningMine
+                  ? `<button type="button" class="btn btn-cosmic" onclick="startStudyTimer()">▶ 순공 시작</button>`
+                  : `<button type="button" class="btn btn-danger" onclick="stopAndSaveStudyTimer(false)">■ 종료 및 저장</button>`
+                }
+                <button type="button" class="btn btn-ghost btn-sm" onclick="openFloatingMiniTimer()">📱 플로팅 창 열기</button>
+              </div>
+            </div>
+
+            <form onsubmit="addCustomSubject(event)">
+              <label class="form-label" for="newSubjectInput">나만의 과목 추가</label>
+              <div style="display:flex; gap:8px;">
+                <input class="input" id="newSubjectInput" type="text" placeholder="예: 기하, 한국사, 코딩" required />
+                <button class="btn btn-primary btn-sm" type="submit" style="white-space:nowrap;">추가</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <span>📊 과목별 공부 그래프</span>
+              <select class="select" style="width:auto; padding:5px 10px; font-size:12.5px;" onchange="state.studyMonth = this.value; render();">
+                ${monthsList.map((mk) => `<option value="${mk}" ${mk === monthKey ? "selected" : ""}>${mk}월</option>`).join("")}
+              </select>
+            </div>
+            <p class="panel-sub">${esc(monthKey)} 한 달 순공 총합: <strong style="color:#fde68a;">${formatMinutesLabel(monthTotalSec)}</strong> (한 달 전체 1등 보너스 +10점)</p>
+
+            ${Object.entries(subjTotals).map(([sb, sec]) => {
+              const pct = Math.min(100, Math.round((sec / maxSubjSec) * 100));
+              const intensity = Math.min(0.95, 0.25 + (pct / 100) * 0.7);
+              return `
+                <div class="bar-row">
+                  <div class="bar-row-top">
+                    <span>${esc(sb)}</span>
+                    <span style="color:#7dd3fc;">${formatMinutesLabel(sec)} (${pct}%)</span>
+                  </div>
+                  <div class="bar-bg">
+                    <div style="height:100%; width:${pct}%; background:rgba(56,189,248,${intensity}); border-radius:999px;"></div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>🗓️ 순공 타임 체크 & 방문 기록 (${esc(monthKey)})</span>
+            <span class="tag tag-amber">시간이 길수록 진한 색</span>
+          </div>
+          <p class="panel-sub">날짜별 공부 시간 밀도(색상 농도)와 최근 방문 시각을 함께 보여줍니다.</p>
+
+          <div class="heatmap-grid">
+            ${Array.from({ length: daysInMonth }, (_, idx) => {
+              const day = idx + 1;
+              const dKey = `${monthKey}-${String(day).padStart(2, "0")}`;
+              const dSec = dailySecMap[dKey] || 0;
+              const ratio = dSec > 0 ? Math.min(1, dSec / maxDaySec) : 0;
+              const bg = dSec > 0
+                ? `rgba(168, 85, 247, ${(0.22 + ratio * 0.72).toFixed(2)})`
+                : "rgba(15, 23, 42, 0.65)";
+              return `
+                <div class="heat-cell" style="background:${bg};" title="${dKey}: ${formatMinutesLabel(dSec)}">
+                  <div style="font-weight:800;">${day}일</div>
+                  <div style="font-size:10px; color:#e2e8f0;">${dSec > 0 ? `${Math.max(1, Math.round(dSec / 60))}m` : "-"}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div style="margin-top:16px; font-weight:800; font-size:13.5px;">최근 방문 기록</div>
+          ${myVisits.length === 0 ? `<div class="empty-state" style="margin-top:8px;">방문 기록이 아직 없습니다.</div>` : `
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+              ${myVisits.map((v) => `<span class="tag tag-cyan">${esc(v.visitedAt)}</span>`).join("")}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function compareStudentsForRank(a, b) {
+      const scoreDiff = Number(b.score || 0) - Number(a.score || 0);
+      if (scoreDiff !== 0) return scoreDiff;
+      const priA = SIX_PRIORITY[a.chosenSixStage] || 0;
+      const priB = SIX_PRIORITY[b.chosenSixStage] || 0;
+      if (priB !== priA) return priB - priA;
+      return Number(b.streak || 0) - Number(a.streak || 0);
+    }
+
+    function renderRanking(highlightUserId = null) {
+      const rankMetric = state.rankMetric || "score";
+      const rankScope = state.rankScope || "ALL";
+      const mKey = state.studyMonth || currentMonthKey();
+
+      const approvedAll = state.users.filter((u) => u.role === "student" && u.status === "approved");
+      const overallByStudy = [...approvedAll].sort(
+        (a, b) => getStudentStudySeconds(b.id, mKey) - getStudentStudySeconds(a.id, mKey)
+      );
+      const monthlyTop1 = overallByStudy[0] && getStudentStudySeconds(overallByStudy[0].id, mKey) > 0
+        ? overallByStudy[0]
+        : null;
+
+      let list = [...approvedAll]
+        .filter((u) => state.rankingClassFilter === "ALL" || u.classId === state.rankingClassFilter)
+        .filter((u) => state.rankingGradeFilter === "ALL" || u.grade === state.rankingGradeFilter);
+
+      if (rankMetric === "study") {
+        list.sort((a, b) => getStudentStudySeconds(b.id, mKey) - getStudentStudySeconds(a.id, mKey));
+      } else {
+        list.sort(compareStudentsForRank);
+      }
+
+      const isAdminView = getCurrentUser() && getCurrentUser().role === "admin";
+
+      return `
+        <div class="panel">
+          <div class="panel-title">
+            <span>실시간 순위 & 순공 랭킹</span>
+            <span class="tag tag-cyan">${list.length}명</span>
+          </div>
+          <p class="panel-sub">전체 · 반별 · 학년별로 점수 순위와 순공 시간 순위를 확인하세요. <strong>${esc(mKey)}월 전체 순공 1등에게는 +10점</strong>이 적용됩니다.</p>
+
+          ${monthlyTop1 ? `
+            <div style="padding:11px 14px; border-radius:14px; background:rgba(251,191,36,0.14); border:1px solid rgba(251,191,36,0.45); margin-bottom:14px; font-size:13px;">
+              🏅 <strong>${esc(mKey)}월 전체 순공 1등</strong>: <strong>${esc(monthlyTop1.name)}</strong> (${formatMinutesLabel(getStudentStudySeconds(monthlyTop1.id, mKey))}) · <span class="tag tag-amber">+10점 반영</span>
+            </div>
+          ` : ""}
+
+          <div class="rank-mode-tabs">
+            <button type="button" class="seg-btn ${rankScope === "ALL" ? "active" : ""}" onclick="state.rankScope='ALL'; state.rankingClassFilter='ALL'; state.rankingGradeFilter='ALL'; render();">전체 순위</button>
+            <button type="button" class="seg-btn ${rankScope === "CLASS" ? "active" : ""}" onclick="state.rankScope='CLASS'; render();">반별 순위</button>
+            <button type="button" class="seg-btn ${rankScope === "GRADE" ? "active" : ""}" onclick="state.rankScope='GRADE'; render();">학년별 순위</button>
+          </div>
+
+          <div class="filter-bar">
+            <select class="select" style="width:auto; min-width:140px;" onchange="state.rankMetric=this.value; render();">
+              <option value="score" ${rankMetric === "score" ? "selected" : ""}>점수 순위</option>
+              <option value="study" ${rankMetric === "study" ? "selected" : ""}>순공 시간 순위 (${mKey}월)</option>
+            </select>
+
+            <select class="select" style="width:auto; min-width:160px;" onchange="state.rankScope='CLASS'; setRankClass(this.value)">
+              <option value="ALL" ${state.rankingClassFilter === "ALL" ? "selected" : ""}>전체 반</option>
+              ${state.classes.map((c) => `<option value="${c.id}" ${state.rankingClassFilter === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}
+            </select>
+
+            <select class="select" style="width:auto; min-width:130px;" onchange="state.rankScope='GRADE'; setRankGrade(this.value)">
+              <option value="ALL" ${state.rankingGradeFilter === "ALL" ? "selected" : ""}>전체 학년</option>
+              ${GRADE_OPTIONS.map((g) => `<option value="${g}" ${state.rankingGradeFilter === g ? "selected" : ""}>${g}</option>`).join("")}
+            </select>
+          </div>
+
+          <div class="rank-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>순위</th>
+                  <th>이름</th>
+                  <th>학년 / 반</th>
+                  <th>점수</th>
+                  <th>순공 시간 (${mKey})</th>
+                  <th>레벨 & 별 단계</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.length === 0 ? `
+                  <tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:24px;">표시할 학생이 없습니다.</td></tr>
+                ` : list.map((st, idx) => {
+                  const stage = getStudentStage(st);
+                  const cls = getClassById(st.classId);
+                  const me = st.id === highlightUserId;
+                  const stSec = getStudentStudySeconds(st.id, mKey);
+                  const isTop1 = monthlyTop1 && monthlyTop1.id === st.id;
+                  return `
+                    <tr class="${me ? "me-row" : ""}">
+                      <td style="font-weight:900;">${idx + 1}위</td>
+                      <td>
+                        ${isAdminView
+                          ? `<button type="button" class="student-link-btn" onclick="openStudentDetailModal('${st.id}')">${esc(st.name)} ${stage.emoji}</button>`
+                          : `<strong>${esc(st.name)}</strong> <span style="font-size:17px;">${stage.emoji}</span>`
+                        }
+                        ${isTop1 ? `<span class="tag tag-amber" style="margin-left:4px;">월간 1등 +10</span>` : ""}
+                      </td>
+                      <td>${esc(st.grade)} · ${esc(cls.name)}</td>
+                      <td style="font-weight:800; color:#fde68a;">${st.score}점</td>
+                      <td><span class="tag tag-cyan">${formatMinutesLabel(stSec)}</span></td>
+                      <td><span class="tag tag-amber">Level ${stage.level} ${stage.name}</span></td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function setRankClass(v) {
+      state.rankingClassFilter = v;
+      saveLocalCache(state);
+      render();
+    }
+
+    function setRankGrade(v) {
+      state.rankingGradeFilter = v;
+      saveLocalCache(state);
+      render();
+    }
+
+    function renderCodex(currentStage) {
+      const stages = Object.values(STAR_STAGES).sort((a, b) => a.level - b.level || a.minScore - b.minScore);
+      return `
+        <div class="panel">
+          <div class="panel-title"><span>별 진화 단계</span></div>
+          <p class="panel-sub">원시별 → 주계열성 → 적색거성 → 분기(백색왜성 / 초거성·초신성) → 3상자 → Level 6</p>
+          <div class="codex-grid">
+            ${stages.map((st) => {
+              const active = currentStage && currentStage.id === st.id;
+              return `
+                <div class="codex-card ${active ? "current-stage" : ""}">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="tag tag-amber">Level ${st.level} ${st.emoji}</span>
+                    <span style="font-size:12px; color:var(--text-muted);">${st.minScore}점~</span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
+                    ${renderStarSvg(st, 58)}
+                    <div>
+                      <div style="font-weight:900;">${st.name}</div>
+                      <div style="font-size:11.5px; color:#7dd3fc;">${st.route}</div>
+                    </div>
+                  </div>
+                  <p style="font-size:12.5px; color:#cbd5e1;">${st.desc}</p>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    /* Shared Profile & Password Change View (Student & Admin) */
+    function renderProfilePanel(user) {
+      const isAdmin = user.role === "admin";
+      const stage = getStudentStage(user);
+      const cls = getClassById(user.classId);
+
+      return `
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-title">
+              <span>내 프로필</span>
+              <span class="tag ${isAdmin ? "tag-amber" : "tag-cyan"}">${isAdmin ? "관리자 계정" : "학생 계정"}</span>
+            </div>
+            <p class="panel-sub">계정 정보와 현재 상태를 확인합니다.</p>
+
+            <div style="display:flex; align-items:center; gap:16px; padding:16px; border-radius:16px; background:var(--bg-card-dark); border:1px solid rgba(148,163,184,0.2); margin-bottom:16px;">
+              ${isAdmin
+                ? `<div style="width:68px; height:68px; border-radius:18px; background:rgba(251,191,36,0.18); border:1px solid rgba(251,191,36,0.45); display:grid; place-items:center; font-size:32px;">🛡️</div>`
+                : `<div style="width:68px; height:68px; border-radius:18px; background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.35); display:grid; place-items:center;">${renderStarSvg(stage, 56)}</div>`
+              }
+              <div>
+                <div style="font-size:20px; font-weight:900;">${esc(user.name)}</div>
+                <div style="font-size:13px; color:var(--text-muted); margin-top:2px;">아이디: <code>${esc(user.username)}</code></div>
+                <div style="font-size:13px; color:#7dd3fc; margin-top:2px;">
+                  ${isAdmin ? "전체 학생·시험·반·숙제 관리 권한" : `${esc(user.grade)} · ${esc(cls.name)} · Level ${stage.level} ${stage.name} (${user.score}점)`}
+                </div>
+              </div>
+            </div>
+
+            <button class="btn btn-danger" style="width:100%;" onclick="logout()">로그아웃</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title"><span>🔒 비밀번호 변경</span></div>
+            <p class="panel-sub">새 비밀번호를 설정하면 공용 DB에 즉시 저장됩니다.</p>
+
+            <form onsubmit="onChangePassword(event)">
+              <div class="form-group">
+                <label class="form-label" for="curPwInput">현재 비밀번호</label>
+                <input class="input" id="curPwInput" type="password" required autocomplete="current-password" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="newPwInput">새 비밀번호</label>
+                <input class="input" id="newPwInput" type="password" minlength="4" required autocomplete="new-password" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="newPwConfirmInput">새 비밀번호 확인</label>
+                <input class="input" id="newPwConfirmInput" type="password" minlength="4" required autocomplete="new-password" />
+              </div>
+              <button class="btn btn-primary" style="width:100%; margin-top:6px;" type="submit">비밀번호 변경 저장</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    async function onChangePassword(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+
+      const curPw = String(document.getElementById("curPwInput").value || "").trim();
+      const newPw = String(document.getElementById("newPwInput").value || "").trim();
+      const confirmPw = String(document.getElementById("newPwConfirmInput").value || "").trim();
+
+      if (curPw !== String(user.password || "")) {
+        showToast("현재 비밀번호가 일치하지 않습니다.");
+        return;
+      }
+      if (newPw.length < 4) {
+        showToast("새 비밀번호는 4자 이상으로 입력해 주세요.");
+        return;
+      }
+      if (newPw !== confirmPw) {
+        showToast("새 비밀번호 확인이 일치하지 않습니다.");
+        return;
+      }
+
+      await updateState((s) => {
+        const target = s.users.find((u) => u.id === user.id);
+        if (target) target.password = newPw;
+      });
+
+      document.getElementById("curPwInput").value = "";
+      document.getElementById("newPwInput").value = "";
+      document.getElementById("newPwConfirmInput").value = "";
+      showToast("비밀번호가 성공적으로 변경되었습니다.");
+    }
+
+    function renderAdmin(root) {
+      const pending = state.users.filter((u) => u.role === "student" && u.status === "pending");
+      const approved = state.users.filter((u) => u.role === "student" && u.status === "approved");
+      const endedClasses = state.classes.filter((c) => c.seasonEnded);
+
+      const seasonBanner = endedClasses.length > 0 ? `
+        <div class="season-end-banner">
+          <div>
+            <div style="font-weight:900; font-size:15px; color:#fde68a;">
+              시즌 종료 달성 반: ${endedClasses.map((c) => `${esc(c.name)} (${esc(c.championName)})`).join(", ")}
+            </div>
+            <div style="font-size:12.5px; color:#e2e8f0; margin-top:2px;">
+              새 시즌을 시작하면 해당 반의 점수와 진화 단계가 초기화됩니다.
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${endedClasses.map((c) => `
+              <button class="btn btn-cosmic btn-sm" onclick="startNewSeason('${c.id}')">${esc(c.name)} 새 시즌</button>
+            `).join("")}
+          </div>
+        </div>
+      ` : "";
+
+      let body = "";
+      if (state.adminTab === "students") body = renderAdminStudents(pending, approved);
+      else if (state.adminTab === "exams") body = renderAdminExams(approved);
+      else if (state.adminTab === "classes") body = renderAdminClasses();
+      else if (state.adminTab === "homework") body = renderAdminHomework();
+      else if (state.adminTab === "ranking") body = renderRanking(null);
+      else body = renderProfilePanel(getCurrentUser());
+
+      root.innerHTML = `
+        <div class="panel">
+          <div class="panel-title">
+            <span>msm 관리자</span>
+            <button class="btn btn-ghost btn-sm" onclick="pullFromSupabase(false)">최신 데이터 새로고침</button>
+          </div>
+          <p class="panel-sub" style="margin-bottom:0;">학생 이름을 누르면 과제 성실도 그래프·시험 결과·취약 유형 상세 분석이 열립니다.</p>
+        </div>
+
+        ${seasonBanner}
+        ${body}
+      `;
+    }
+
+    function setAdminTab(tab) {
+      state.adminTab = tab;
+      saveLocalCache(state);
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleStudentMore(studentId) {
+      if (expandedStudentIds.has(studentId)) expandedStudentIds.delete(studentId);
+      else expandedStudentIds.add(studentId);
+      render();
+    }
+
+    function renderAdminStudents(pending, approved) {
+      return `
+        <div class="panel">
+          <div class="panel-title"><span>가입 승인 대기 (${pending.length}명)</span></div>
+          <p class="panel-sub">신규 가입 신청을 승인하거나 거절할 수 있습니다.</p>
+          ${pending.length === 0 ? `<div class="empty-state">승인 대기 중인 학생이 없습니다.</div>` : `
+            <div class="rank-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>이름</th>
+                    <th>아이디</th>
+                    <th>학년</th>
+                    <th>반</th>
+                    <th>처리</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${pending.map((u) => `
+                    <tr>
+                      <td><strong>${esc(u.name)}</strong></td>
+                      <td><code>${esc(u.username)}</code></td>
+                      <td>${esc(u.grade)}</td>
+                      <td>${esc(getClassById(u.classId).name)}</td>
+                      <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button class="btn btn-primary btn-sm" onclick="approveUser('${u.id}')">승인</button>
+                        <button class="btn btn-danger btn-sm" onclick="rejectUser('${u.id}')">거절</button>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>반별 학생 현황 & 시험 등수</span>
+            <span class="tag tag-cyan">승인 ${approved.length}명</span>
+          </div>
+          <p class="panel-sub">각 반의 숙제 완성도와 학생별 시험 등수를 확인하세요. 이름을 누르면 상세 리포트가 뜨고, <strong>더보기</strong>를 누르면 숙제 완성도·성실도 그래프와 점수 관리가 열립니다.</p>
+
+          ${["초5", "초6"].map((elemGrade) => {
+            const elemStudents = approved
+              .filter((u) => u.grade === elemGrade)
+              .sort(compareStudentsForRank);
+            const avgComp = elemStudents.length > 0
+              ? Math.round(
+                  (elemStudents.reduce((sum, st) => sum + computeStudentAnalytics(st, "ALL").hwSubmitPct, 0) / elemStudents.length) * 10
+                ) / 10
+              : 0;
+            return `
+              <div class="class-section-card" style="border-color: rgba(168, 85, 247, 0.35);">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+                  <div>
+                    <strong style="font-size:17px;">✨ ${elemGrade} 섹션</strong>
+                    <span class="tag tag-violet" style="margin-left:6px;">${elemStudents.length}명</span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="tag tag-emerald">숙제 완성도 ${avgComp}%</span>
+                  </div>
+                </div>
+                <div class="bar-bg" style="margin-bottom:14px;">
+                  <div class="bar-fill-cyan" style="width:${avgComp}%;"></div>
+                </div>
+                ${elemStudents.length === 0 ? `
+                  <div class="empty-state" style="padding:14px;">${elemGrade}에 배정된 승인 학생이 없습니다.</div>
+                ` : elemStudents.map((st) => {
+                  const stage = getStudentStage(st);
+                  const a = computeStudentAnalytics(st, "ALL");
+                  const exSummary = getStudentExamSummary(st.id);
+                  const isOpen = expandedStudentIds.has(st.id);
+                  const clsName = getClassById(st.classId).name;
+                  return `
+                    <div class="class-student-item">
+                      <div class="class-student-top">
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                          <button type="button" class="student-link-btn" onclick="openStudentDetailModal('${st.id}')">
+                            ${esc(st.name)} ${stage.emoji}
+                          </button>
+                          <span style="font-size:12px; color:var(--text-muted);">${esc(st.grade)} · ${esc(clsName)}</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                          <span class="tag tag-violet">
+                            ${exSummary.latest ? `시험 ${exSummary.latest.rank}등` : "시험 미응시"}
+                          </span>
+                          <button type="button" class="btn btn-cosmic btn-sm" onclick="openPromoteModal('${st.id}')">월반</button>
+                        </div>
+                      </div>
+                      <button type="button" class="more-toggle-btn" onclick="toggleStudentMore('${st.id}')">
+                        ${isOpen ? "접기 ▲" : "더보기 (숙제 완성도 · 성실도 그래프 · 점수 수정) ▼"}
+                      </button>
+                      ${isOpen ? `
+                        <div class="student-more-drawer">
+                          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                            <span class="tag tag-emerald">숙제 완성도 ${a.hwSubmitPct}%</span>
+                            <span class="tag tag-cyan">성실도 ${a.sincerityScore}점</span>
+                            <span class="tag tag-amber">Level ${stage.level} ${stage.name} (${st.score}점)</span>
+                          </div>
+                          <div class="bar-row">
+                            <div class="bar-row-top">
+                              <span>숙제 완성도 (제출 비율)</span>
+                              <span style="color:#6ee7b7;">${a.hwSubmitPct}%</span>
+                            </div>
+                            <div class="bar-bg"><div class="bar-fill-emerald" style="width:${a.hwSubmitPct}%;"></div></div>
+                          </div>
+                          <div class="bar-row">
+                            <div class="bar-row-top">
+                              <span>과제 성실도 (정시 ${a.onTimeCount}건 / 지각 ${a.lateCount}건)</span>
+                              <span style="color:#7dd3fc;">${a.sincerityScore}점</span>
+                            </div>
+                            <div class="bar-bg"><div class="bar-fill-cyan" style="width:${a.sincerityScore}%;"></div></div>
+                          </div>
+                          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:12px;">
+                            <input type="number" min="0" max="999" id="admScore_${st.id}" value="${st.score}" class="input" style="width:84px; padding:6px 9px; font-size:13px;" />
+                            <button class="btn btn-primary btn-sm" onclick="saveScore('${st.id}')">점수 수정</button>
+                            <button class="btn btn-ghost btn-sm" onclick="resetScore('${st.id}')">점수 초기화</button>
+                            <button class="btn btn-ghost btn-sm" onclick="openStudentDetailModal('${st.id}')">상세 분석 열기</button>
+                            <button class="btn btn-cosmic btn-sm" onclick="openPromoteModal('${st.id}')">🚀 월반</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteStudent('${st.id}')">학생 삭제</button>
+                          </div>
+                        </div>
+                      ` : ""}
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            `;
+          }).join("")}
+
+          ${state.classes.map((cls) => {
+            const clsStudents = approved
+              .filter((u) => u.classId === cls.id)
+              .sort(compareStudentsForRank);
+
+            const classAvgCompletion = clsStudents.length > 0
+              ? Math.round(
+                  (clsStudents.reduce((sum, st) => sum + computeStudentAnalytics(st, "ALL").hwSubmitPct, 0) / clsStudents.length) * 10
+                ) / 10
+              : 0;
+
+            return `
+              <div class="class-section-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+                  <div>
+                    <strong style="font-size:17px;">🏫 ${esc(cls.name)}</strong>
+                    <span class="tag tag-cyan" style="margin-left:6px;">${clsStudents.length}명</span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="tag tag-emerald">반 숙제 완성도 ${classAvgCompletion}%</span>
+                  </div>
+                </div>
+
+                <div class="bar-bg" style="margin-bottom:14px;">
+                  <div class="bar-fill-emerald" style="width:${classAvgCompletion}%;"></div>
+                </div>
+
+                ${clsStudents.length === 0 ? `
+                  <div class="empty-state" style="padding:14px;">이 반에 승인된 학생이 없습니다.</div>
+                ` : clsStudents.map((st) => {
+                  const stage = getStudentStage(st);
+                  const a = computeStudentAnalytics(st, "ALL");
+                  const exSummary = getStudentExamSummary(st.id);
+                  const isOpen = expandedStudentIds.has(st.id);
+
+                  return `
+                    <div class="class-student-item">
+                      <div class="class-student-top">
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                          <button type="button" class="student-link-btn" onclick="openStudentDetailModal('${st.id}')">
+                            ${esc(st.name)} ${stage.emoji}
+                          </button>
+                          <span style="font-size:12px; color:var(--text-muted);">${esc(st.grade)}</span>
+                        </div>
+
+                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                          <span class="tag tag-violet">
+                            ${exSummary.latest ? `시험 ${exSummary.latest.rank}등` : "시험 미응시"}
+                          </span>
+                          <button type="button" class="btn btn-cosmic btn-sm" onclick="openPromoteModal('${st.id}')">월반</button>
+                        </div>
+                      </div>
+
+                      <button type="button" class="more-toggle-btn" onclick="toggleStudentMore('${st.id}')">
+                        ${isOpen ? "접기 ▲" : "더보기 (숙제 완성도 · 성실도 그래프 · 점수 수정) ▼"}
+                      </button>
+
+                      ${isOpen ? `
+                        <div class="student-more-drawer">
+                          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                            <span class="tag tag-emerald">숙제 완성도 ${a.hwSubmitPct}%</span>
+                            <span class="tag tag-cyan">성실도 ${a.sincerityScore}점</span>
+                            <span class="tag tag-amber">Level ${stage.level} ${stage.name} (${st.score}점)</span>
+                          </div>
+
+                          <div class="bar-row">
+                            <div class="bar-row-top">
+                              <span>숙제 완성도 (제출 비율)</span>
+                              <span style="color:#6ee7b7;">${a.hwSubmitPct}%</span>
+                            </div>
+                            <div class="bar-bg"><div class="bar-fill-emerald" style="width:${a.hwSubmitPct}%;"></div></div>
+                          </div>
+
+                          <div class="bar-row">
+                            <div class="bar-row-top">
+                              <span>과제 성실도 (정시 ${a.onTimeCount}건 / 지각 ${a.lateCount}건)</span>
+                              <span style="color:#7dd3fc;">${a.sincerityScore}점</span>
+                            </div>
+                            <div class="bar-bg"><div class="bar-fill-cyan" style="width:${a.sincerityScore}%;"></div></div>
+                          </div>
+
+                          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:12px;">
+                            <input type="number" min="0" max="999" id="admScore_${st.id}" value="${st.score}" class="input" style="width:84px; padding:6px 9px; font-size:13px;" />
+                            <button class="btn btn-primary btn-sm" onclick="saveScore('${st.id}')">점수 수정</button>
+                            <button class="btn btn-danger btn-sm" onclick="resetScore('${st.id}')">초기화</button>
+                            <button class="btn btn-ghost btn-sm" onclick="openStudentDetailModal('${st.id}')">상세 분석 열기</button>
+                            <button class="btn btn-cosmic btn-sm" onclick="openPromoteModal('${st.id}')">🚀 월반</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteStudent('${st.id}')">학생 삭제</button>
+                          </div>
+                        </div>
+                      ` : ""}
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    async function approveUser(id) {
+      await updateState((s) => {
+        const u = s.users.find((x) => x.id === id);
+        if (u) u.status = "approved";
+      });
+      showToast("승인되었습니다.");
+    }
+
+    async function rejectUser(id) {
+      await updateState((s) => {
+        s.users = s.users.filter((x) => x.id !== id);
+      });
+      showToast("거절 및 삭제되었습니다.");
+    }
+
+    async function saveScore(id) {
+      const el = document.getElementById("admScore_" + id);
+      if (!el) return;
+      const val = Math.max(0, Number(el.value || 0));
+      await updateState((s) => {
+        const u = s.users.find((x) => x.id === id);
+        if (!u) return;
+        u.score = val;
+        if (val < 30) {
+          u.chosenSixStage = null;
+          u.pendingBoxPick = false;
+        } else {
+          checkSixBoxAndSeason(u);
+        }
+      });
+      showToast("점수가 수정되었습니다.");
+    }
+
+    async function resetScore(id) {
+      await updateState((s) => {
+        const u = s.users.find((x) => x.id === id);
+        if (!u) return;
+        u.score = 0;
+        u.streak = 0;
+        u.streakBroken = false;
+        u.chosenSixStage = null;
+        u.pendingBoxPick = false;
+      });
+      showToast("점수가 초기화되었습니다.");
+    }
+
+
+    function getNextGrade(curGrade) {
+      if (curGrade === "초등부") return "중1";
+      const idx = GRADE_OPTIONS.indexOf(curGrade);
+      if (idx >= 0 && idx < GRADE_OPTIONS.length - 1) {
+        return GRADE_OPTIONS[idx + 1];
+      }
+      return curGrade;
+    }
+
+    function openPromoteModal(id) {
+      const st = state.users.find((x) => x.id === id && x.role === "student");
+      if (!st) return;
+      const stage = getStudentStage(st);
+      const nextGrade = getNextGrade(st.grade);
+      const gradeOpts = GRADE_OPTIONS.map(
+        (g) => `<option value="${g}" ${g === nextGrade ? "selected" : ""}>${g}</option>`
+      ).join("");
+      const classOpts = state.classes.map(
+        (c) => `<option value="${c.id}" ${c.id === st.classId ? "selected" : ""}>${esc(c.name)}</option>`
+      ).join("");
+
+      openModal(`
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+            <div>
+              <div style="font-size:11px; font-weight:800; color:#7dd3fc;">GRADE / CLASS PROMOTION</div>
+              <h3 style="font-size:20px; font-weight:900; margin-top:2px;">🚀 ${esc(st.name)} 학생 월반 처리</h3>
+              <p style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">
+                현재 점수(<strong>${st.score}점</strong>)와 별 진화 단계(<strong>Level ${stage.level} ${stage.name} ${stage.emoji}</strong>), 연속 기록은 그대로 유지됩니다.
+              </p>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="closeModal()">닫기 ✕</button>
+          </div>
+
+          <form onsubmit="confirmPromote(event, '${st.id}')" style="margin-top:16px;">
+            <div class="form-group">
+              <label class="form-label" for="promoteGradeSel">월반할 학년 (현재: ${esc(st.grade)})</label>
+              <select class="select" id="promoteGradeSel" required>
+                ${gradeOpts}
+              </select>
+            </div>
+
+            ${state.classes.length > 0 ? `
+              <div class="form-group">
+                <label class="form-label" for="promoteClassSel">소속 반 변경 (선택)</label>
+                <select class="select" id="promoteClassSel">
+                  ${classOpts}
+                </select>
+              </div>
+            ` : ""}
+
+            <div style="display:flex; gap:8px; margin-top:16px;">
+              <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeModal()">취소</button>
+              <button type="submit" class="btn btn-cosmic" style="flex:1.4;">월반 확정 (점수·레벨 유지)</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    async function confirmPromote(e, id) {
+      e.preventDefault();
+      const targetGrade = document.getElementById("promoteGradeSel").value;
+      const clsEl = document.getElementById("promoteClassSel");
+      const targetClassId = clsEl ? clsEl.value : null;
+
+      let studentName = "";
+      let prevGrade = "";
+      await updateState((s) => {
+        const u = s.users.find((x) => x.id === id);
+        if (!u) return;
+        studentName = u.name;
+        prevGrade = u.grade;
+        u.grade = targetGrade;
+        if (targetClassId) {
+          u.classId = targetClassId;
+        }
+        // Keep u.score, u.streak, u.streakBroken, u.chosenSixStage, u.pendingBoxPick completely intact!
+      });
+
+      closeModal();
+      showToast(`${studentName} 학생이 ${prevGrade} → ${targetGrade}(으)로 월반되었습니다. (점수·레벨 유지)`);
+    }
+
+    async function deleteStudent(id) {
+      const target = state.users.find((x) => x.id === id);
+      const label = target ? target.name : "학생";
+      await updateState((s) => {
+        s.users = s.users.filter((x) => x.id !== id);
+        s.submissions = (s.submissions || []).filter((sub) => sub.studentId !== id);
+        (s.exams || []).forEach((ex) => {
+          if (ex && ex.scores && Object.prototype.hasOwnProperty.call(ex.scores, id)) {
+            delete ex.scores[id];
+          }
+        });
+      });
+      expandedStudentIds.delete(id);
+      showToast(`${label} 학생이 삭제되었습니다.`);
+    }
+
+    /* Admin-Only Exam Management & Results Entry */
+    function renderAdminExams(approved) {
+      const selectedExam = state.exams.find((e) => e.id === state.selectedExamId) || state.exams[0] || null;
+      const selectedStats = selectedExam ? getExamStats(selectedExam) : null;
+
+      return `
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-title"><span>📋 새 시험 등록 & 결과 입력</span></div>
+            <p class="panel-sub">관리자 전용 시험 등록입니다. 시험 본 날짜를 선택하고 학생별 점수를 입력하세요.</p>
+
+            <form onsubmit="onCreateExam(event)">
+              <div class="form-group">
+                <label class="form-label" for="examTitleInput">시험명</label>
+                <input class="input" id="examTitleInput" type="text" placeholder="예: 12월 단원평가" required />
+              </div>
+
+              <div class="two-col" style="gap:10px;">
+                <div class="form-group">
+                  <label class="form-label" for="examDateInput">시험 본 날짜</label>
+                  <input class="input" id="examDateInput" type="date" value="${nowStr().slice(0, 10)}" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="examMaxInput">만점 기준</label>
+                  <input class="input" id="examMaxInput" type="number" min="10" max="1000" value="100" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="examUnitInput">시험 범위 / 단원</label>
+                <input class="input" id="examUnitInput" type="text" placeholder="예: 일차방정식과 활용" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">학생별 시험 점수 입력 (미응시는 비워두세요)</label>
+                ${approved.length === 0 ? `
+                  <div class="empty-state" style="padding:14px;">승인된 학생이 없습니다.</div>
+                ` : `
+                  <div style="display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto; padding-right:4px;">
+                    ${approved.map((st) => `
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 11px; border-radius:11px; background:var(--bg-card-dark); border:1px solid rgba(148,163,184,0.16);">
+                        <div>
+                          <strong>${esc(st.name)}</strong>
+                          <span style="font-size:12px; color:var(--text-muted); margin-left:4px;">(${esc(st.grade)} · ${esc(getClassById(st.classId).name)})</span>
+                        </div>
+                        <input type="number" min="0" max="1000" step="0.5" id="newExamScore_${st.id}" placeholder="점수" class="input" style="width:92px; padding:6px 9px; font-size:13px;" />
+                      </div>
+                    `).join("")}
+                  </div>
+                `}
+              </div>
+
+              <button class="btn btn-cosmic" style="width:100%; margin-top:6px;" type="submit">시험 결과 저장</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <span>본 시험 목록 (${state.exams.length}개)</span>
+              <span class="tag tag-cyan">시험 선택 시 평균·순위 표시</span>
+            </div>
+            <p class="panel-sub">시험을 누르면 해당 시험의 전체 평균과 순위를 확인할 수 있습니다.</p>
+
+            ${state.exams.length === 0 ? `
+              <div class="empty-state">등록된 시험이 없습니다. 왼쪽에서 첫 시험을 등록해 보세요.</div>
+            ` : `
+              <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:18px;">
+                ${state.exams.map((ex) => {
+                  const st = getExamStats(ex);
+                  const isSel = selectedExam && selectedExam.id === ex.id;
+                  return `
+                    <div onclick="selectExam('${ex.id}')" style="padding:13px 15px; border-radius:14px; background:${isSel ? "rgba(56,189,248,0.16)" : "var(--bg-card-dark)"}; border:1.5px solid ${isSel ? "var(--cyan)" : "rgba(148,163,184,0.2)"}; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                      <div>
+                        <strong style="font-size:15px;">${esc(ex.title)}</strong>
+                        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">📅 ${esc(ex.examDate)} · ${esc(ex.unit || "종합")} · 응시 ${st.count}명</div>
+                      </div>
+                      <div style="display:flex; align-items:center; gap:6px;">
+                        <span class="tag tag-amber">평균 ${st.avg}점</span>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="event.stopPropagation(); deleteExam('${ex.id}')">삭제</button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            `}
+
+            ${selectedExam && selectedStats ? `
+              <div style="padding:16px; border-radius:18px; background:rgba(2,6,23,0.75); border:1px solid rgba(56,189,248,0.35);">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                  <div>
+                    <div style="font-size:11px; font-weight:800; color:#7dd3fc;">EXAM ANALYTICS</div>
+                    <strong style="font-size:17px;">${esc(selectedExam.title)} (${esc(selectedExam.examDate)})</strong>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <span class="tag tag-amber">전체 평균 ${selectedStats.avg}점</span>
+                    <span class="tag tag-emerald">최고점 ${selectedStats.max}점</span>
+                    <span class="tag tag-cyan">응시 ${selectedStats.count}명</span>
+                  </div>
+                </div>
+
+                ${selectedStats.entries.length === 0 ? `
+                  <div class="empty-state" style="padding:14px;">이 시험에 입력된 점수가 없습니다.</div>
+                ` : `
+                  <div class="rank-table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>순위</th>
+                          <th>이름</th>
+                          <th>반</th>
+                          <th>점수</th>
+                          <th>평균 대비</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${selectedStats.entries.map((item) => {
+                          const diff = Math.round((item.score - selectedStats.avg) * 10) / 10;
+                          const diffStr = diff >= 0 ? `+${diff}점` : `${diff}점`;
+                          return `
+                            <tr>
+                              <td style="font-weight:900;">${item.rank}위</td>
+                              <td>
+                                <button type="button" class="student-link-btn" onclick="openStudentDetailModal('${item.student.id}')">
+                                  ${esc(item.student.name)}
+                                </button>
+                              </td>
+                              <td>${esc(getClassById(item.student.classId).name)}</td>
+                              <td style="font-weight:900; color:#fde68a;">${item.score} / ${selectedExam.maxScore}점</td>
+                              <td><span class="tag ${diff >= 0 ? "tag-emerald" : "tag-rose"}">${diffStr}</span></td>
+                            </tr>
+                          `;
+                        }).join("")}
+                      </tbody>
+                    </table>
+                  </div>
+                `}
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectExam(examId) {
+      state.selectedExamId = examId;
+      saveLocalCache(state);
+      render();
+    }
+
+    async function onCreateExam(e) {
+      e.preventDefault();
+      const title = document.getElementById("examTitleInput").value.trim();
+      const examDate = document.getElementById("examDateInput").value;
+      const maxScore = Math.max(1, Number(document.getElementById("examMaxInput").value || 100));
+      const unit = document.getElementById("examUnitInput").value.trim() || "종합";
+
+      const scores = {};
+      const approved = state.users.filter((u) => u.role === "student" && u.status === "approved");
+      approved.forEach((st) => {
+        const inp = document.getElementById("newExamScore_" + st.id);
+        if (inp && inp.value !== "") {
+          scores[st.id] = Number(inp.value);
+        }
+      });
+
+      const newId = "exam-" + Date.now();
+      await updateState((s) => {
+        s.exams.unshift({
+          id: newId,
+          title,
+          examDate,
+          maxScore,
+          unit,
+          scores
+        });
+        s.selectedExamId = newId;
+      });
+      showToast("시험 결과가 저장되었습니다.");
+    }
+
+    async function deleteExam(examId) {
+      await updateState((s) => {
+        s.exams = s.exams.filter((x) => x.id !== examId);
+        if (s.selectedExamId === examId) {
+          s.selectedExamId = s.exams[0] ? s.exams[0].id : null;
+        }
+      });
+      showToast("시험이 삭제되었습니다.");
+    }
+
+    function renderAdminClasses() {
+      const approved = state.users.filter((u) => u.role === "student" && u.status === "approved");
+      return `
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-title"><span>반 추가</span></div>
+            <p class="panel-sub">추가한 반은 학생 가입 화면 선택지에 즉시 표시됩니다.</p>
+            <form onsubmit="onAddClass(event)">
+              <div class="form-group">
+                <label class="form-label" for="newClassInput">반 이름</label>
+                <input class="input" id="newClassInput" type="text" required />
+              </div>
+              <button class="btn btn-cosmic" style="width:100%;" type="submit">반 추가</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title"><span>반 목록 (${state.classes.length})</span></div>
+            <p class="panel-sub">반별 승인 인원 및 시즌 상태를 관리합니다.</p>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              ${state.classes.map((c) => {
+                const cnt = approved.filter((u) => u.classId === c.id).length;
+                return `
+                  <div style="padding:14px; border-radius:14px; background:var(--bg-card-dark); border:1px solid rgba(148,163,184,0.2); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <div>
+                      <strong>${esc(c.name)}</strong>
+                      <span class="tag tag-cyan" style="margin-left:6px;">시즌 ${c.season}</span>
+                      ${c.seasonEnded ? `<span class="tag tag-amber" style="margin-left:4px;">시즌 종료</span>` : ""}
+                      <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">승인 학생 ${cnt}명</div>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                      <button class="btn btn-ghost btn-sm" onclick="startNewSeason('${c.id}')">시즌 종료/시작</button>
+                      <button class="btn btn-danger btn-sm" onclick="removeClass('${c.id}')">삭제</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function onAddClass(e) {
+      e.preventDefault();
+      const el = document.getElementById("newClassInput");
+      const name = el.value.trim();
+      if (!name) return;
+      await updateState((s) => {
+        s.classes.push({
+          id: "cls-" + Date.now(),
+          name,
+          season: 1,
+          seasonEnded: false,
+          championName: ""
+        });
+      });
+      el.value = "";
+      showToast("반이 추가되었습니다.");
+    }
+
+    async function removeClass(classId) {
+      await updateState((s) => {
+        s.classes = s.classes.filter((c) => c.id !== classId);
+      });
+      showToast("반이 삭제되었습니다. (다른 반으로 이동되지 않았습니다.)");
+    }
+
+    async function startNewSeason(classId) {
+      await updateState((s) => {
+        const cls = s.classes.find((c) => c.id === classId);
+        if (!cls) return;
+        cls.season += 1;
+        cls.seasonEnded = false;
+        cls.championName = "";
+
+        s.users.forEach((u) => {
+          if (u.role === "student" && u.classId === classId) {
+            u.score = 0;
+            u.streak = 0;
+            u.streakBroken = false;
+            u.chosenSixStage = null;
+            u.pendingBoxPick = false;
+          }
+        });
+      });
+      showToast("새 시즌이 시작되었습니다.");
+    }
+
+    function renderAdminHomework() {
+      const hw = state.homework;
+      return `
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-title"><span>숙제 · 마감 일시 설정</span></div>
+            <p class="panel-sub">마감 날짜와 시간까지 설정할 수 있으며, 지각 여부가 자동 판별됩니다.</p>
+            <form onsubmit="onSaveHomework(event)">
+              <div class="form-group">
+                <label class="form-label" for="admHwTitle">숙제 제목</label>
+                <input class="input" id="admHwTitle" type="text" value="${escAttr(hw.title)}" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="admHwUnit">단원명</label>
+                <input class="input" id="admHwUnit" type="text" value="${escAttr(hw.unit || "")}" required />
+              </div>
+              <div class="two-col" style="gap:10px;">
+                <div class="form-group">
+                  <label class="form-label" for="admHwDue">마감 날짜</label>
+                  <input class="input" id="admHwDue" type="date" value="${escAttr(hw.dueDate || "")}" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="admHwDueTime">마감 시간</label>
+                  <input class="input" id="admHwDueTime" type="time" value="${escAttr(hw.dueTime || "23:59")}" />
+                </div>
+              </div>
+              <div class="two-col" style="gap:10px;">
+                <div class="form-group">
+                  <label class="form-label" for="admHwStart">시작 번호</label>
+                  <input class="input" id="admHwStart" type="number" min="1" max="200" value="${hw.rangeStart}" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="admHwEnd">끝 번호</label>
+                  <input class="input" id="admHwEnd" type="number" min="1" max="200" value="${hw.rangeEnd}" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="admHwNotice">안내 문구</label>
+                <textarea class="textarea" id="admHwNotice" required>${esc(hw.notice)}</textarea>
+              </div>
+              <button class="btn btn-primary" style="width:100%;" type="submit">저장</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title"><span>제출물 목록 (${state.submissions.length})</span></div>
+            <p class="panel-sub">학생들이 제출한 오답 번호와 사진을 확인합니다.</p>
+            ${state.submissions.length === 0 ? `<div class="empty-state">제출물이 없습니다.</div>` : `
+              <div style="display:flex; flex-direction:column; gap:10px; max-height:480px; overflow-y:auto;">
+                ${state.submissions.map((sub) => `
+                  <div style="padding:12px 14px; border-radius:14px; background:var(--bg-card-dark); border:1px solid rgba(148,163,184,0.18);">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                      <button type="button" class="student-link-btn" onclick="openStudentDetailModal('${sub.studentId}')">${esc(sub.studentName)}</button>
+                      <div>
+                        <span class="tag ${sub.isLate ? "tag-rose" : "tag-emerald"}">${sub.isLate ? "지각" : "정시"}</span>
+                        <span class="tag tag-amber" style="margin-left:4px;">+${sub.pointsAwarded}점</span>
+                      </div>
+                    </div>
+                    <div style="font-size:12.5px; color:#cbd5e1; margin-top:4px;">
+                      [${esc(sub.unit || "기본 단원")}] ${sub.perfectScore ? "다 맞음" : (sub.wrongQuestions.length ? `틀린 번호: ${sub.wrongQuestions.join(", ")}번` : "오답 없음")} · ${sub.submittedAt}
+                    </div>
+                    ${sub.photoDataUrl ? `<img src="${sub.photoDataUrl}" alt="제출 사진" class="photo-thumb" />` : ""}
+                  </div>
+                `).join("")}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    async function onSaveHomework(e) {
+      e.preventDefault();
+      const title = document.getElementById("admHwTitle").value.trim();
+      const unit = document.getElementById("admHwUnit").value.trim() || "기본 단원";
+      const dueDate = document.getElementById("admHwDue").value;
+      const dueTime = document.getElementById("admHwDueTime").value || "23:59";
+      const rangeStart = Math.max(1, Number(document.getElementById("admHwStart").value || 1));
+      const rangeEnd = Math.max(rangeStart, Number(document.getElementById("admHwEnd").value || rangeStart));
+      const notice = document.getElementById("admHwNotice").value.trim();
+
+      await updateState((s) => {
+        const hwObj = { id: "hw-" + Date.now(), title, unit, dueDate, dueTime, rangeStart, rangeEnd, notice };
+        s.homework = hwObj;
+        const existingIdx = s.homeworkHistory.findIndex((h) => h.title === title);
+        if (existingIdx >= 0) s.homeworkHistory[existingIdx] = hwObj;
+        else s.homeworkHistory.unshift(hwObj);
+      });
+      showToast("숙제 및 마감 일시가 저장되었습니다.");
+    }
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escAttr(s) {
+      return esc(s).replace(/'/g, "&#39;");
+    }
+
+    function nowStr() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function initStars() {
+      const layer = document.getElementById("starsLayer");
+      if (!layer || layer.children.length > 0) return;
+      for (let i = 0; i < 64; i++) {
+        const dot = document.createElement("div");
+        dot.className = "star-dot";
+        const sz = (i % 3) + 1.5;
+        dot.style.width = sz + "px";
+        dot.style.height = sz + "px";
+        dot.style.left = ((i * 37) % 100) + "%";
+        dot.style.top = ((i * 53) % 100) + "%";
+        dot.style.setProperty("--dur", (3 + (i % 5)) + "s");
+        dot.style.setProperty("--op", (0.25 + ((i % 6) * 0.12)).toFixed(2));
+        layer.appendChild(dot);
+      }
+    }
+
+    function render() {
+      initStars();
+      renderTopbar();
+
+      const root = document.getElementById("appRoot");
+      const user = getCurrentUser();
+      renderBottomNav(user);
+
+      if (!user) {
+        renderAuth(root);
+        return;
+      }
+
+      renderDynamicIsland();
+      if (user.role === "admin") renderAdmin(root);
+      else renderStudent(root, user);
+    }
+
+    function recordStudentVisitIfNeeded() {
+      const user = getCurrentUser();
+      if (!user || user.role !== "student") return;
+      const now = new Date();
+      const dKey = currentDateKey(now);
+      const vAt = nowStr();
+      const existsToday = (state.visitLogs || []).some(
+        (v) => v.studentId === user.id && v.dateKey === dKey
+      );
+      if (!existsToday) {
+        updateState((s) => {
+          if (!Array.isArray(s.visitLogs)) s.visitLogs = [];
+          s.visitLogs.unshift({
+            id: "vis-" + Date.now(),
+            studentId: user.id,
+            dateKey: dKey,
+            visitedAt: vAt
+          });
+        }, false);
+      }
+    }
+
+    // Leave website -> stop & save timer; phone screen off -> keep timer running
+    window.addEventListener("beforeunload", () => {
+      const t = loadActiveTimer();
+      if (t && t.running) {
+        const sec = getElapsedActiveSec(t);
+        if (sec >= 2) {
+          const payload = extractSharedPayload(state);
+          const now = new Date();
+          payload.studySessions.unshift({
+            id: "st-" + Date.now(),
+            studentId: t.userId,
+            studentName: t.userName,
+            subject: t.subject || "수학",
+            seconds: sec,
+            monthKey: currentMonthKey(now),
+            dateKey: currentDateKey(now),
+            endedAt: nowStr()
+          });
+          saveLocalCache({ ...state, ...payload });
+        }
+        saveActiveTimer(null);
+      }
+    });
+
+    setInterval(() => {
+      const t = loadActiveTimer();
+      if (t && t.running) {
+        const sec = getElapsedActiveSec(t);
+        const islandEl = document.getElementById("islandTimerText");
+        if (islandEl) islandEl.textContent = formatDurationSec(sec);
+        const mainEl = document.getElementById("mainTimerClock");
+        if (mainEl) mainEl.textContent = formatDurationSec(sec);
+      }
+    }, 1000);
+
+    render();
+    recordStudentVisitIfNeeded();
+    pullFromSupabase(true).then(() => {
+      applyMonthlyTop1Bonus(currentMonthKey());
+    });
+    setInterval(() => {
+      pullFromSupabase(true).then(() => {
+        applyMonthlyTop1Bonus(currentMonthKey());
+      });
+    }, 15000);
+  </script>
+</body>
+</html>
